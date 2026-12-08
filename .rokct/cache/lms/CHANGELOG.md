@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.1
+
+* The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.
+
 ## 1.44.0
 
 - Landing copy translates to Afrikaans through tx() and the lms.json phrase book (machine-drafted, needs a fluent skim). Needs base_sdk >= 1.66.0.
