@@ -88,7 +88,7 @@ export function SiteShell({ children, openLoginPopup, openSignupPopup }: SiteShe
             <a href={LANDING_CONFIG.loginUrl}>{tx("Log in")}</a>
             <a href={LANDING_CONFIG.signupUrl}>{tx("Sign up")}</a>
           </nav>
-          <SiteCredit as="p" siteName="Supacharge" className="sa-credit" heartClassName="sa-heart" />
+          <SiteCredit as="p" siteName="Supacharge" className="sa-credit" />
         </div>
       </footer>
     </div>

@@ -137,7 +137,7 @@ export default function PartnerSignupPage() {
             <a href={LANDING_CONFIG.loginUrl}>{tx("Log in")}</a>
             <a href={LANDING_CONFIG.signupUrl}>{tx("Sign up")}</a>
           </nav>
-          <SiteCredit as="p" siteName="Supacharge" className="ps-credit" heartClassName="ps-heart" />
+          <SiteCredit as="p" siteName="Supacharge" className="ps-credit" />
         </div>
       </footer>
     </div>
