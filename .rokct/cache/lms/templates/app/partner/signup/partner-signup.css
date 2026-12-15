@@ -74,7 +74,6 @@
 .ps-root .ps-foot-nav{display:flex;gap:22px}
 .ps-root .ps-foot-nav a:hover{color:var(--sc-ink)}
 .ps-root .ps-credit{color:var(--sc-ink-3)}
-.ps-root .ps-heart{color:var(--sc-primary)}
 
 @media (max-width:900px){
 .ps-root .ps-g{grid-template-columns:minmax(0,1fr);gap:32px}

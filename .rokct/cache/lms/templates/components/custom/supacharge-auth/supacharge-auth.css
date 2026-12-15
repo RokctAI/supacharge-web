@@ -40,7 +40,6 @@
 .sa-root .sa-foot-nav{display:flex;gap:22px}
 .sa-root .sa-foot-nav a:hover{color:var(--sc-ink)}
 .sa-root .sa-credit{color:var(--sc-ink-3)}
-.sa-root .sa-heart{color:var(--sc-primary)}
 @media (max-width:900px){
 .sa-root .sa-g{grid-template-columns:minmax(0,1fr);gap:36px}
 .sa-root .sa-card{order:-1}
