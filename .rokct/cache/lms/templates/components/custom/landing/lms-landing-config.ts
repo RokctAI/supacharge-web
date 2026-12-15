@@ -614,8 +614,6 @@ export interface PricingConfig {
     select: (plan: string) => string;
     perMonth: string;
     perYear: string;
-    perUserMonth: string;
-    perUserYear: string;
     /** The period on a one-off plan (the Holiday Programme), as the app's plan card puts it: "R449 . once off". */
     onceOff: string;
     /** Front CTA on a plan card; flips it to the features. */
@@ -1521,8 +1519,6 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       select: (plan) => `Choose ${plan}`,
       perMonth: "/month",
       perYear: "/year",
-      perUserMonth: "/student/month",
-      perUserYear: "/student/year",
       onceOff: "· once off",
       seeIncluded: "See what's included",
       included: "What's included",
