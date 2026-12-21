@@ -273,6 +273,7 @@ components/ui/tooltip.tsx
 /components/custom/landing/install-offer.ts
 /components/custom/landing/landing-config.ts
 /components/custom/landing/landing-page.ts
+/components/custom/landing/landing-redirect.ts
 /components/custom/landing/legal-links.ts
 /components/custom/landing/lms-ad-performance-rules.ts
 /components/custom/landing/lms-available-apps.ts
@@ -352,6 +353,7 @@ components/ui/tooltip.tsx
 /components/custom/nav/admin-nav.tsx
 /components/custom/nav/client-nav.tsx
 /components/custom/nav/nav-user.tsx
+/components/custom/nav/sdk-access.ts
 /components/custom/nav/team-switcher.tsx
 /components/custom/network-strip.tsx
 /components/custom/paas-login.tsx
