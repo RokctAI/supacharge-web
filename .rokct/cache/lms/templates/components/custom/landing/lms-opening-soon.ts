@@ -49,7 +49,7 @@ export const SOON_LINKS = [
 
 /** There is nothing to log in to or sign up for yet, so base's header buttons step back. */
 export const SOON_CSS =
-  '.sc-landing header a[href="/login"],.sc-landing header a[href="/register"]{display:none}';
+  '.sc-landing header a[href="/login"],.sc-landing a[href^="/register"]{display:none}';
 
 /** What stands on the page instead of the full page's sections; null takes a section and its nav stop off. */
 export const SOON_SECTIONS: Partial<LmsLandingConfig> = {

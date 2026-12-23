@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.3
+
+* While it says "Opening soon", nobody signs up by typing the address either: `/register` goes to the log-in page, which
+  shows no "Create an account" or "Sign up", and `/partner/signup` goes to the front page.
+
 ## 1.44.2
 
 * Supacharge's front page says "Opening soon" (agent queue item 662; Ray, 2026-12-23: "Yes" to the pages): no prices, apps,

@@ -61,13 +61,24 @@ class OpeningSoon(unittest.TestCase):
 
     def test_no_way_to_log_in_or_sign_up(self):
         self.assertNotRegex(json.dumps(self.page["SOON_LINKS"]), "login|register|signup")
-        for href in ("/login", "/register"):
-            self.assertIn('header a[href="%s"]' % href, self.page["SOON_CSS"])
+        for link in ('header a[href="/login"]', 'a[href^="/register"]'):  # the bar's, and on the log-in page its own two
+            self.assertIn(".sc-landing " + link, self.page["SOON_CSS"])
+        self.assertIn("{OPENING_SOON && <style>{SOON_CSS}</style>}", read(os.path.join(CUSTOM, "site-shell.tsx")))
         for name, button in (("lms-footer-section.tsx", "loginUrl}"), ("lms-sessions-section.tsx", "signupUrl}\n")):
             part = read(os.path.join(CUSTOM, name))
             self.assertLess(part.index("{!OPENING_SOON && ("), part.index("href={" + button), name)
         self.assertNotIn("cta", self.page["SOON_SECTIONS"]["partners"])
         self.assertNotIn("join", self.page["SOON_SECTIONS"]["partners"])
+
+    def test_nobody_signs_up_by_typing_the_address(self):
+        """/register goes to the log-in page when its config says no (auth_sdk), and a sponsor's sign-up to the front page."""
+        self.assertIn("{ enabled: !OPENING_SOON }", read(os.path.join(CUSTOM, "supacharge-auth", "supacharge-register.ts")))
+        with open(os.path.join(HERE, "..", "manifest.json"), encoding="utf-8") as f:
+            entries = [i["replacement"] for i in json.load(f)["integrations"] if i["target"].endswith("/register-registry.ts")]
+        self.assertEqual(len(entries), 1)
+        self.assertIn("supacharge-auth/supacharge-register", entries[0])
+        page = read(os.path.join(HERE, "..", "templates", "app", "partner", "signup", "page.tsx"))
+        self.assertIn('if (OPENING_SOON) redirect("/landing");', page)
 
     def test_every_link_in_the_bar_and_the_foot_has_its_section(self):
         shown = {k for k, v in self.page["SOON_SECTIONS"].items() if v}

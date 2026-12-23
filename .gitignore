@@ -365,6 +365,7 @@ components/ui/tooltip.tsx
 /components/custom/submit-button.tsx
 /components/custom/supacharge-auth/supacharge-auth-copy.ts
 /components/custom/supacharge-auth/supacharge-auth.css
+/components/custom/supacharge-auth/supacharge-register.ts
 /components/custom/theme-provider.client.tsx
 /components/ui/date-range-picker.tsx
 /db/index.ts
