@@ -1932,6 +1932,25 @@ def _base_sdk_root():
     return os.path.abspath(os.path.join(SDK_ROOT, os.pardir, os.pardir, os.pardir, "core", "base", "nextjs"))
 
 
+class TestNoMadeUpCustomers(unittest.TestCase):
+    """Nobody real has reviewed Supacharge yet, so the page shows no review
+    and claims no customers (queue item 656)."""
+
+    def test_the_section_stays_off_until_there_are_real_quotes(self):
+        self.assertIn("  testimonials: null,", read(CONFIG))
+        section = read(TESTIMONIALS_SECTION)
+        self.assertIn("renders: showsTestimonials,", section)
+        phrases = read(os.path.join(SDK_ROOT, "templates/app/lib/i18n/sdk/lms.json"))
+        for name in ("Shireen", "Yusuf"):
+            self.assertNotIn(name, read(CONFIG))
+        self.assertNotIn("From students, parents and teachers", phrases)
+
+    def test_no_claim_of_customers_or_live_lessons(self):
+        hero = read(os.path.join(LANDING, "lms-hero-copy.ts"))
+        self.assertNotIn("Trusted by learners", hero)
+        self.assertNotIn("are live", read(CONFIG))
+
+
 class TestSiteCredit(unittest.TestCase):
     """1.38.0: the footer ends with base_sdk 1.54.0's site credit,
     `© <year> Supacharge · Built with ♥ by ROKCT` (Ray, 2026-10-31: "all
@@ -1949,6 +1968,9 @@ class TestSiteCredit(unittest.TestCase):
         self.assertNotIn("copyrightHolder", body)
         self.assertNotIn("LMS_COPYRIGHT_HOLDER", body)
         self.assertNotIn("PTY", body)
+        # base's FooterChromeConfig has no version any more, so a row that
+        # passes one stops the website's build (queue item 656).
+        self.assertNotRegex(body, r"\bversion\s*:")
         # No siteName override: the row names the host's PLATFORM_NAME.
         self.assertNotIn("siteName", body)
         # The footer section still ends with base's row, fed this config.
@@ -1970,7 +1992,7 @@ class TestSiteCredit(unittest.TestCase):
         self.assertIn("## 1.38.0", head)
         self.assertIn("Built with", head)
 
-    def test_credit_line_reads_supacharge_built_with_love_by_rokct(self):
+    def test_credit_line_reads_supacharge_built_with_love_by_cortex(self):
         """Executes base_sdk's own site-credit rules for this site's name
         (skips when no base_sdk >= 1.54.0 checkout is reachable)."""
         rules = os.path.join(_base_sdk_root(), "templates", "components", "custom", "landing", "site-credit.ts")
@@ -1990,7 +2012,7 @@ class TestSiteCredit(unittest.TestCase):
                 capture_output=True, text=True, timeout=60, cwd=tmp,
             )
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(run.stdout.strip(), "\u00a9 2026 Supacharge \u00b7 Built with \u2665 by Cortex Media")
+        self.assertEqual(run.stdout.strip(), "\u00a9 2026 Supacharge \u00b7 Built with \u2665 by CORTEX")
 
 
 if __name__ == "__main__":
@@ -2808,7 +2830,9 @@ class TestPhaseTabs(unittest.TestCase):
         self.assertIn("Technology on Thursday still to come", phase["text"])
         # The tab is live; inside it, plain words for which grades are, and
         # the one still on its way as a chip with the pill, not the tab.
-        self.assertIn("Grades 8 and 9 are live", phase["text"])
+        self.assertIn("Grades 8 and 9: a subject on every weekday evening", phase["text"])
+        # Supacharge is not open yet, so nothing on the page is live today.
+        self.assertNotIn("live", phase["text"])
         self.assertIn("Grade 7 is on the way", phase["text"])
         self.assertEqual(phase["pending"], {"grades": "Grade 7", "badge": "soon"})
         # The subjects are the roster's, by its own names, and nothing
@@ -2980,7 +3004,7 @@ class TestPhaseTabs(unittest.TestCase):
             ["Grades R to 3", "Grades 4 to 6"],
         )
         for words in (
-            "Grades 8 to 12 are live today",
+            "Grades 8 to 12, with the same tutors all the way through",
             "Grades 8 and 9: Mathematics, Natural Sciences, Social Sciences and Economic and Management Sciences",
             "Grades 10 to 12: Mathematics, Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy",
             "On the way: Grade 7",

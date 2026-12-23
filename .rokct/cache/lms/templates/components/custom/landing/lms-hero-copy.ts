@@ -123,7 +123,7 @@ const LMS_HERO_COPY: HeroCopy = {
   placeholders: [],
   backgroundImage: "",
   // The frame draws this line over its badges, as rokct.ai's hero does.
-  trustLine: ["Trusted by learners across South Africa"],
+  trustLine: ["For learners across South Africa"],
   // One badge per app the latest release has a file for (1.39.0; Ray,
   // 2026-10-31: no AppGallery badge without a Huawei APK). A getter, so
   // base's loadHeroCopy - which spreads this object on every request -
