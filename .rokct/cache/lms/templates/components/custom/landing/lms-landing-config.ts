@@ -618,8 +618,13 @@ export interface PricingConfig {
     select: (plan: string) => string;
     perMonth: string;
     perYear: string;
-    /** The period on a one-off plan (the Holiday Programme), as the app's plan card puts it: "R449 . once off". */
+    /** The period on a ticket, as the app's card puts it: "R449 . once off". */
     onceOff: string;
+    /** What is bought once is a ticket, never a plan (Ray, 2026-12-23): the badge, the heading, the line and the button. */
+    ticket: string;
+    tickets: string;
+    ticketsBlurb: string;
+    buyTicket: string;
     /** Front CTA on a plan card; flips it to the features. */
     seeIncluded: string;
     /** Heading over the feature list on the back. */
@@ -1521,6 +1526,10 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       perMonth: "/month",
       perYear: "/year",
       onceOff: "· once off",
+      ticket: "Ticket",
+      tickets: "Or buy a ticket.",
+      ticketsBlurb: "Bought once, without a plan. Nothing renews. A ticket isn't refunded.",
+      buyTicket: "Buy this ticket",
       seeIncluded: "See what's included",
       included: "What's included",
       mostPopular: "Most popular",

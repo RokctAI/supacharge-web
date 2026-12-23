@@ -2,6 +2,9 @@
 
 ## 1.47.0
 
+* One plan, by the month or the year; what is bought once is a ticket (Ray, 2026-12-23: "Unless others can be called something other
+  than plan like ticket"). The tickets stand under the plan, no longer behind a swipe and never as "Most popular", and only while
+  the server sells them.
 * "Your plan" (`/handson/all/lms/plan`), first link on the lessons page for a pupil and a parent: the next payment, cancelling and
   carrying on. The price and the page say it before anybody pays: cancel any time, a month already paid isn't refunded. No refund
   is offered on purpose (Ray, 2026-12-23: "Yes, like Netflix").

@@ -53,8 +53,10 @@ export interface LmsPlanCardProps {
   ctaLabel: string;
   /** Where the CTA goes. */
   href: string;
-  /** The plan most students land on: the app's plan deck badges the middle family. */
+  /** The plan most students land on, only where there is more than one plan. */
   highlighted?: boolean;
+  /** Bought once: the card says so, and its edge is dashed like a ticket's. */
+  ticket?: boolean;
   className?: string;
 }
 
@@ -66,6 +68,7 @@ export function LmsPlanCard({
   ctaLabel,
   href,
   highlighted = false,
+  ticket = false,
   className = "",
 }: LmsPlanCardProps) {
   const config = LMS_LANDING_CONFIG.pricing;
@@ -78,7 +81,9 @@ export function LmsPlanCard({
 
   const ring = highlighted
     ? "border-[var(--sc-primary)] ring-1 ring-[var(--sc-primary)]"
-    : "border-[var(--sc-stroke-subtle)]";
+    : ticket
+      ? "border-dashed border-[var(--sc-primary)]"
+      : "border-[var(--sc-stroke-subtle)]";
 
   const priceBlock = (
     <p className="text-4xl font-black tracking-tight text-[var(--sc-ink)]">
@@ -94,6 +99,11 @@ export function LmsPlanCard({
       {highlighted && (
         <span className="self-start rounded-md bg-[var(--sc-primary)] px-2.5 py-1 text-[11px] font-medium text-white">
           {tx(labels.mostPopular)}
+        </span>
+      )}
+      {ticket && (
+        <span className="self-start rounded-md border border-[var(--sc-primary)] px-2.5 py-1 text-[11px] font-medium text-[var(--sc-primary)]">
+          {tx(labels.ticket)}
         </span>
       )}
       <div className="flex flex-col gap-2">

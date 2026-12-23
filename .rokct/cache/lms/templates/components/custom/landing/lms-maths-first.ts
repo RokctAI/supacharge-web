@@ -33,7 +33,7 @@ export const MATHS_FIRST_WORDS = {
   tutors: "Two tutors teach Mathematics: one the way the exam is marked, the other from the ground up. Same topic, same example, two ways in. Both are AI.",
   feature: "Mathematics, Grades 10 to 12",
   library: "Rewatch past lessons whenever you like.",
-  price: "One price for everything we teach. New subjects join your plan at no extra cost. Cancel any time. A month already paid isn't refunded: you use it to its last day.",
+  price: "One price for everything we teach. New subjects join your plan at no extra cost. Cancel any time. What you paid isn't refunded: you use it to its last day.",
   subjectsQuestion: "Which subjects and grades?",
   subjectsAnswer: "Mathematics in Grades 10 to 12. Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy are on the way, and so are Grades 4 to 9. Grades R to 3 have a kids mode of their own in the app.",
 };
