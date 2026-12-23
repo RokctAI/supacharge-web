@@ -43,7 +43,7 @@ def maths_first():
             f.write(re.sub(r"^import type .*$", "", read(os.path.join(landing, "lms-maths-first.ts")), flags=re.M) + """
 const phase = (name, badge) => ({ name, grades: name, text: "t", badge, pending: { grades: "Grade 7" }, subjects: [{ name: "Mathematics", tutors: ["a", "b"] }, { name: "Accounting", tutors: ["c", "d"] }] });
 const full = {
-  subjects: { phases: [phase("Intermediate Phase", "soon"), phase("Senior Phase"), phase("FET Phase")], defaultPhase: "Senior Phase" },
+  subjects: { phases: [{ ...phase("Foundation Phase"), kidsMode: {} }, phase("Intermediate Phase", "soon"), phase("Senior Phase"), phase("FET Phase")], defaultPhase: "Senior Phase" },
   tutors: { tutors: [{ name: "a", subject: "Mathematics", grades: [8, 12] }, { name: "z", subject: "Mathematics", grades: [4, 5] }, { name: "c", subject: "Accounting", grades: [12] }],
             assistants: [{ name: "e", grade: 9 }, { name: "f", grade: 10 }], gradeFilters: [{ name: "All Grades" }, { name: "FET Phase" }] },
   features: { items: [{ name: "Subjects", lines: ["Grades 7 to 12"] }, { name: "Library" }] },
@@ -125,10 +125,11 @@ class MathsFirst(unittest.TestCase):
     def test_only_mathematics_in_grades_10_to_12_is_offered(self):
         phases = self.page["subjects"]["phases"]
         self.assertEqual(self.page["subjects"]["defaultPhase"], "FET Phase")
-        self.assertEqual([p.get("badge") for p in phases], ["soon", "soon", None])
-        self.assertTrue(all("pending" not in p for p in phases[1:2]))
-        self.assertEqual(phases[2]["subjects"], [{"name": "Mathematics", "tutors": ["a", "b"]}, {"name": "Accounting", "badge": "soon"}])
-        self.assertEqual([t["name"] for t in self.page["tutors"]["tutors"]], ["a"])
+        self.assertEqual([p.get("badge") for p in phases], [None, "soon", "soon", None])
+        self.assertTrue(all("pending" not in p for p in phases[2:3]))
+        self.assertEqual(phases[0]["text"], "t")  # kids mode speaks for itself
+        self.assertEqual(phases[3]["subjects"], [{"name": "Mathematics", "tutors": ["a", "b"]}, {"name": "Accounting", "badge": "soon"}])
+        self.assertEqual([(t["name"], t["grades"]) for t in self.page["tutors"]["tutors"]], [("a", [12])])
         self.assertEqual([a["name"] for a in self.page["tutors"]["assistants"]], ["f"])
         self.assertEqual(self.page["features"]["items"][0]["lines"], ["Mathematics, Grades 10 to 12"])
         self.assertIn("on the way", self.page["faq"]["items"][0]["answer"])

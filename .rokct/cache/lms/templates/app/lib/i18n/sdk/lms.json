@@ -61,7 +61,7 @@
       "no_report_yet": "No report yet.",
       "no_reviews_yet": "No reviews yet.",
       "no_sessions_this_week_yet": "No sessions this week yet.",
-      "no_subjects_published_yet": "No subjects published yet.",
+      "no_subjects_published_yet": "No subjects for you yet. We open subject by subject and grade by grade, so yours may still be on their way.",
       "no_upcoming_live_classes": "No upcoming live classes.",
       "nothing_to_show_these_views_are_for_platform_adm": "Nothing to show. These views are for platform administrators.",
       "previous_attempts": "Previous Attempts",
@@ -170,7 +170,7 @@
       "no_report_yet": "Nog geen verslag nie.",
       "no_reviews_yet": "Nog geen resensies nie.",
       "no_sessions_this_week_yet": "Nog geen sessies hierdie week nie.",
-      "no_subjects_published_yet": "Nog geen vakke gepubliseer nie.",
+      "no_subjects_published_yet": "Nog geen vakke vir jou nie. Ons open vak vir vak en graad vir graad, so joune is dalk nog op pad.",
       "no_upcoming_live_classes": "Geen komende regstreekse klasse nie.",
       "nothing_to_show_these_views_are_for_platform_adm": "Niks om te wys nie. Hierdie aansigte is vir platformadministrateurs.",
       "previous_attempts": "Vorige pogings",
@@ -362,7 +362,6 @@
       "Grade R-3 tutor": "Graad R-3-tutor",
       "Grades 1 to 3": "Grade 1 tot 3",
       "Grades 10 to 12": "Grade 10 tot 12",
-      "Grades 10 to 12, term by term on the CAPS annual teaching plan. The other subjects and grades follow.": "Graad 10 tot 12, kwartaal vir kwartaal volgens die KABV se jaarlikse onderrigplan. Die ander vakke en grade volg.",
       "Grades 4 to 6": "Grade 4 tot 6",
       "Grades 7 to 12": "Grade 7 tot 12",
       "Grades 7 to 9": "Grade 7 tot 9",
@@ -428,7 +427,6 @@
       "Mathematics": "Wiskunde",
       "Mathematics and English Home Language": "Wiskunde en Engels Huistaal",
       "Mathematics has its own weekday evening, aired three times so you keep the time you normally attend. The other five subjects are on the way.": "Wiskunde het sy eie weeksaand en word drie keer uitgesaai, sodat jy die tyd hou waarop jy gewoonlik bywoon. Die ander vyf vakke is op pad.",
-      "Mathematics in Grades 10 to 12. Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy are on the way, and so are the other grades.": "Wiskunde in Graad 10 tot 12. Fisiese Wetenskappe, Rekeningkunde, Ekonomie, Geografie en Wiskundige Geletterdheid is op pad, en so ook die ander grade.",
       "Mathematics opens first and the other five follow, each on its own weekday evening. Mathematics and Mathematical Literacy share an evening, since no student takes both.": "Wiskunde open eerste en die ander vyf volg, elk op sy eie weeksaand. Wiskunde en Wiskundige Geletterdheid deel 'n aand, want geen leerder neem albei nie.",
       "Mathematics, Grades 10 to 12": "Wiskunde, Graad 10 tot 12",
       "May": "Mei",
@@ -703,7 +701,9 @@
       "{{count}} more flags are not shown.": "{{count}} nog waarskuwings word nie gewys nie.",
       "{{days}} days to the learner close on {{date}}": "{{days}} dae tot die leerders op {{date}} sluit",
       "{{days}} days to {{term}}": "{{days}} dae tot {{term}}",
-      "· once off": "· eenmalig"
+      "· once off": "· eenmalig",
+      "Grades 10 to 12, term by term on the CAPS annual teaching plan. The other subjects follow.": "Graad 10 tot 12, kwartaal vir kwartaal volgens die KABV se jaarlikse onderrigplan. Die ander vakke volg.",
+      "Mathematics in Grades 10 to 12. Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy are on the way, and so are Grades 4 to 9. Grades R to 3 have a kids mode of their own in the app.": "Wiskunde in Graad 10 tot 12. Fisiese Wetenskappe, Rekeningkunde, Ekonomie, Geografie en Wiskundige Geletterdheid is op pad, en so ook Graad 4 tot 9. Graad R tot 3 het hul eie kindermodus in die app."
     }
   }
 }
