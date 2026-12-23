@@ -18,8 +18,8 @@
 // (components/custom/footer-chrome.tsx, base_sdk >= 1.12.0), which
 // lms-footer-section.tsx renders at the foot of the landing page.
 //
-// The row itself is generic chrome and knows none of this: the version
-// and the state colours are all config, and they are Supacharge's here. Kept in its own file rather than added to
+// The row itself is generic chrome and knows none of this: the state colours
+// are config, and they are Supacharge's here. Kept in its own file rather than added to
 // lms-landing-config.ts because that file is product COPY - the words of
 // each section - and none of this is copy.
 //
@@ -42,15 +42,15 @@ import type { FooterChromeConfig } from "@/components/custom/landing/footer-chro
 import type { LandingApp } from "@/components/custom/landing/lms-landing-config";
 
 /**
- * The version the footer advertises.
+ * The version of this landing page. The footer no longer prints it: base_sdk
+ * took the version text out of the row on every site.
  *
- * This SDK ships the landing page the row sits in, so its own version is
- * what that page is. Keep it in step with lms/nextjs/manifest.json on every
+ * Keep it in step with lms/nextjs/manifest.json on every
  * release - the same hand-maintained arrangement rokctai_frontend has with
  * its version.json. A shell that tracks its own releases sets
  * `NEXT_PUBLIC_APP_VERSION` and that wins.
  */
-export const LMS_LANDING_VERSION = "1.44.1";
+export const LMS_LANDING_VERSION = "1.44.2";
 
 /**
  * The company behind Supacharge, which the founder section names under the
@@ -87,7 +87,6 @@ export function lmsFooterDownloads(
 }
 
 export const LMS_FOOTER_CHROME: FooterChromeConfig = {
-  version: process.env.NEXT_PUBLIC_APP_VERSION || LMS_LANDING_VERSION,
   // None until the footer section fills in the release's apps (1.39.0).
   downloads: [],
 

@@ -25,14 +25,9 @@
 // --sc-ink) on the same ground as the rest of the page and the fades match
 // that ground.
 //
-// Quotes: LMS_LANDING_CONFIG.testimonials, whose five items are ALL
-// PLACEHOLDER stand-ins rather than real customers until genuine quotes
-// exist (see LMS_LANDING_PLACEHOLDERS) - they render as ordinary
-// testimonials, which is the point. The isPlaceholder check below is for
-// the `[[TOKEN]]` state this section used to be in, and still applies if an
-// entry is ever emptied back to a token: a token is shown as such, bare,
-// never wrapped in quotation marks and dressed up as somebody's words. A
-// null config renders nothing.
+// Quotes: LMS_LANDING_CONFIG.testimonials, null until real people have given
+// theirs (LMS_LANDING_PLACEHOLDERS). While it is null the section and its
+// nav stop are off the page (`meta.renders`).
 //
 // The marquee is one horizontal row at every width, so the `sc-row` swipe
 // row this section used below 640px (1.8.0) is no longer needed here: the
@@ -53,7 +48,6 @@ import type { PageSectionMeta } from "@/components/custom/landing/page-sections"
 import { TestimonialsMarquee } from "@/components/custom/landing/testimonials-marquee";
 
 import { tx } from "@/app/lib/i18n/phrases";
-const isPlaceholder = (text: string) => /^\[\[.*\]\]$/.test(text.trim());
 
 /**
  * The marquee's card, in Supacharge's chrome. `w-[350px] shrink-0 h-full`
@@ -65,9 +59,12 @@ const isPlaceholder = (text: string) => /^\[\[.*\]\]$/.test(text.trim());
 const CARD_CLASS =
   "sc-card sc-marquee-card flex w-[350px] shrink-0 flex-col justify-between gap-5 p-6 h-full";
 
+/** Whether there is a quote to show; `meta.renders` asks the same, so the nav never points at nothing. */
+const showsTestimonials = () => (LMS_LANDING_CONFIG.testimonials?.items.length ?? 0) > 0;
+
 export function LmsTestimonialsSection({ id }: { id?: string }) {
   const config = LMS_LANDING_CONFIG.testimonials;
-  if (!config || config.items.length === 0) return null;
+  if (!config || !showsTestimonials()) return null;
 
   return (
     <section
@@ -83,7 +80,7 @@ export function LmsTestimonialsSection({ id }: { id?: string }) {
         <TestimonialsMarquee
           className="sc-marquee"
           items={config.items.map((item) => ({
-            text: isPlaceholder(item.quote) ? item.quote : `“${item.quote}”`,
+            text: `“${item.quote}”`,
             author: item.author,
             role: item.role,
           }))}
@@ -103,6 +100,7 @@ export function LmsTestimonialsSection({ id }: { id?: string }) {
 export const meta: PageSectionMeta = {
   order: 90,
   nav: [{ id: "testimonials", label: "Testimonials" }],
+  renders: showsTestimonials,
 };
 
 export default LmsTestimonialsSection;

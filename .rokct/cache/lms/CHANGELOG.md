@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.44.2
+
+* Supacharge's front page says "Opening soon" (agent queue item 662; Ray, 2026-12-23: "Yes" to the pages): no prices, apps,
+  tutors by name, sign-up or log-in, Grades 10 to 12 only, and it says that the tutors are AI. All of it in one new file,
+  `lms-opening-soon.ts`; the full page comes back when its `OPENING_SOON` is set to false.
+* The five made-up reviews and "Trusted by learners" are gone for good. The links at the foot work from every page.
+* The foot no longer names a version, so this part fits base_sdk before and after it took that away (queue item 836).
+
 ## 1.44.1
 
 * The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.

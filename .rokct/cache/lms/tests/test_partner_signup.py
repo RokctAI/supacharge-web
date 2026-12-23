@@ -101,7 +101,7 @@ class SponsorCardConfigTest(unittest.TestCase):
     def test_existing_sponsors_note_is_kept(self):
         code = read(CONFIG)
         self.assertIn('heading: "Reports built for sponsors"', code)
-        self.assertIn("sponsors: { heading: string; text: string };", code)
+        self.assertIn("sponsors?: { heading: string; text: string };", code)
 
 
 class SponsorCardRenderTest(unittest.TestCase):

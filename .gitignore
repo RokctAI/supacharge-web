@@ -296,6 +296,7 @@ components/ui/tooltip.tsx
 /components/custom/landing/lms-marquee.tsx
 /components/custom/landing/lms-milestone.ts
 /components/custom/landing/lms-network-strip.ts
+/components/custom/landing/lms-opening-soon.ts
 /components/custom/landing/lms-plan-card.tsx
 /components/custom/landing/lms-plans-query.ts
 /components/custom/landing/lms-r3-availability.ts
