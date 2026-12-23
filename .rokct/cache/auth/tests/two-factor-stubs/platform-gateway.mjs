@@ -31,3 +31,5 @@ export async function platformCall(cmd, payload, options = {}) {
   if (!reply) throw new PlatformGatewayError("http_error");
   return reply(payload, options);
 }
+
+export const resolveTenantBaseUrl = async () => process.env.ROKCT_BASE_URL || null;

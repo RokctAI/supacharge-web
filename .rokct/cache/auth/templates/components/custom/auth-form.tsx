@@ -136,6 +136,7 @@ function ExtraField({
           defaultValue={initial}
           required={field.required}
           autoComplete={field.autoComplete}
+          max={type === "date" && field.pastOnly ? new Date().toISOString().slice(0, 10) : undefined}
         />
       )}
       {field.hint && (

@@ -14,3 +14,5 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 export const TENANT_SITE_HEADER = "x-rokct-tenant-site";
+// base's rule: the control address, which on a one-address site is the same ROKCT_BASE_URL.
+export const controlBaseUrl = () => process.env.ROKCT_CONTROL_URL || process.env.ROKCT_BASE_URL || null;

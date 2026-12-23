@@ -55,6 +55,10 @@
       "to": "components/custom/two-factor-step.tsx"
     },
     {
+      "from": "templates/components/custom/verify-email-step.tsx",
+      "to": "components/custom/verify-email-step.tsx"
+    },
+    {
       "from": "templates/lib/actions/getSubscriptionPlans.ts",
       "to": "lib/actions/getSubscriptionPlans.ts"
     },

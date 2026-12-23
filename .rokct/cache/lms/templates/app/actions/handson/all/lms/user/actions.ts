@@ -18,6 +18,7 @@
 
 import { UserService } from "@/app/services/all/lms/user";
 import { getCurrentSession } from "@/app/(auth)/actions";
+import { getPlatformSession } from "@/app/services/base/session";
 import { verifyLmsRole } from "@/app/lib/roles";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -55,11 +56,8 @@ export async function fetchCertificates() {
   return await UserService.getCertificates();
 }
 
-/**
- * Roles that see the Instructor link: the instructor page's reads are
- * System Manager on the server, and LMS Instructors author courses.
- */
-const INSTRUCTOR_NAV_ROLES = ["System Manager", "Administrator", "LMS Instructor"];
+/** Roles that see the Instructor link: the instructor page's reads are System Manager on the server. */
+const INSTRUCTOR_NAV_ROLES = ["System Manager", "Administrator"];
 
 export interface LmsNavLink {
   href: string;
@@ -68,12 +66,14 @@ export interface LmsNavLink {
 }
 
 /**
- * The LMS dashboard's quick links. My Children is for any signed-in LMS
- * user (a parent adds their first child there); Instructor only for
- * System Managers and instructors.
+ * The LMS dashboard's quick links, by the one role the sign-in answered. A
+ * pupil ("user") gets none: My Children is a parent's page and Instructor
+ * is for staff.
  */
 export async function fetchLmsNavLinks(): Promise<LmsNavLink[]> {
   if (!(await verifyLmsRole())) return [];
+  const role = (await getPlatformSession())?.user?.roles?.[0] ?? "user";
+  if (role === "user") return [];
   const links: LmsNavLink[] = [
     {
       href: "/handson/all/lms/children",
@@ -81,7 +81,7 @@ export async function fetchLmsNavLinks(): Promise<LmsNavLink[]> {
       description: "Grades R-3 child profiles on your account",
     },
   ];
-  if (await UserService.hasAnyRole(INSTRUCTOR_NAV_ROLES)) {
+  if (INSTRUCTOR_NAV_ROLES.includes(role)) {
     links.push({
       href: "/handson/all/lms/instructor",
       label: "Instructor",

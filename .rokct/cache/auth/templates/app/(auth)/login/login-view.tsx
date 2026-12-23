@@ -28,6 +28,7 @@ import { AuthForm } from "@/components/custom/auth-form";
 import { SubmitButton } from "@/components/custom/submit-button";
 import { SiteShell, SiteShellLogo } from "@/components/custom/site-shell";
 import { TwoFactorStep, type TwoFactorPending } from "@/components/custom/two-factor-step";
+import { VerifyEmailStep } from "@/components/custom/verify-email-step";
 import React from "react";
 
 import t from "@/app/lib/i18n";
@@ -41,8 +42,14 @@ export function LoginView({ next = null }: { next?: string | null } = {}) {
   // Set while the site waits for the two-factor code (queue item 253).
   const [twoFactor, setTwoFactor] = useState<TwoFactorPending | null>(null);
 
+  // Held only until the code step signs the account in.
+  const [password, setPassword] = useState("");
+  const needsCode = state.status === "verify_email" && !!password;
+
   const handleSubmit = (formData: FormData) => {
     setEmail(formData.get("email") as string);
+    setPassword((formData.get("password") as string) ?? "");
+    formData.set("email_code_step", "1");
     formAction(formData);
   };
 
@@ -95,7 +102,19 @@ export function LoginView({ next = null }: { next?: string | null } = {}) {
 
           {/* Login Card */}
           <div className="bg-card border border-border backdrop-blur-sm rounded-2xl shadow-xl p-8">
-            {twoFactor ? (
+            {needsCode ? (
+              <VerifyEmailStep
+                email={email}
+                password={password}
+                siteName={state.siteName ?? null}
+                message={`Your account still needs the code we emailed to ${email}.`}
+                bare
+                onVerified={() => {
+                  setPassword("");
+                  signedIn();
+                }}
+              />
+            ) : twoFactor ? (
               <TwoFactorStep
                 email={email}
                 pending={twoFactor}
@@ -118,7 +137,7 @@ export function LoginView({ next = null }: { next?: string | null } = {}) {
               provider buttons, so the divider labelled an empty list. Bring
               it back in the same commit that adds the first provider button.
             */}
-            <div className={twoFactor ? "hidden" : "mt-6"}>
+            <div className={twoFactor || needsCode ? "hidden" : "mt-6"}>
               <div className="text-center text-sm">
                 <Link
                   href={withReturnPath("/register", next)}

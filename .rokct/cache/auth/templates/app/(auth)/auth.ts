@@ -109,6 +109,21 @@ export class TwoFactorCodeRejected extends CredentialsSignin {
   }
 }
 
+/**
+ * A right password on an account whose email code was never entered: the
+ * login action shows the code step, so a sign-up that was left half done can
+ * be finished at the login.
+ */
+export class EmailNotVerified extends CredentialsSignin {
+  code = "email_not_verified";
+  readonly siteName: string | null;
+
+  constructor(siteName: string | null) {
+    super("Email not verified");
+    this.siteName = siteName;
+  }
+}
+
 const options = {
   ...authConfig,
   providers: [
@@ -283,6 +298,9 @@ const options = {
               if (challenge) throw new TwoFactorRequired(challenge, siteName);
             }
             const code = Number(result.status_code ?? 200);
+            if (code === 403 && result.data?.verification_required === true && result.data?.email) {
+              throw new EmailNotVerified(siteName);
+            }
             if (code >= 400 || !result.data?.access_token) return null;
 
             authData = result.data;
@@ -484,7 +502,7 @@ const options = {
           };
         } catch (e) {
           // The two-factor answers are not failures: the login action reads them.
-          if (e instanceof TwoFactorRequired || e instanceof TwoFactorCodeRejected) {
+          if (e instanceof TwoFactorRequired || e instanceof TwoFactorCodeRejected || e instanceof EmailNotVerified) {
             throw e;
           }
           console.error("Frappe Login Error:", e);

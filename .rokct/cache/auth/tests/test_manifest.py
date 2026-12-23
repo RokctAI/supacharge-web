@@ -87,6 +87,7 @@ NEW_FILES = [
     os.path.join(TEMPLATES, "middleware.ts"),
     os.path.join(AUTH_GROUP, "two-factor.ts"),
     os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"),
+    os.path.join(TEMPLATES, "components", "custom", "verify-email-step.tsx"),
     os.path.join(SDK_ROOT, "README.md"),
 ]
 
@@ -491,12 +492,24 @@ class TestTwoFactorSignIn(unittest.TestCase):
         """auth.config.ts: what opens for whom when the address is typed."""
         self.run_staged("signed-in-pages.test.mts", 5)
 
-    def run_staged(self, suite, at_least):
+    def test_signing_up_under_node(self):
+        """actions.ts with the real provisioner: who may sign up where, a used
+        email, a closed sign-up, and a half-done sign-up finished at the login."""
+        self.run_staged("signing-up.test.mts", 10, real_register=True)
+
+    def test_every_sign_in_page_answers_an_unconfirmed_email(self):
+        view = read(os.path.join(AUTH_GROUP, "login", "login-view.tsx"))
+        self.assertIn('formData.set("email_code_step", "1")', view)
+        self.assertIn("<VerifyEmailStep", view)
+        self.assertIn("<VerifyEmailStep", read(os.path.join(AUTH_GROUP, "register", "register-view.tsx")))
+
+    def run_staged(self, suite, at_least, real_register=False):
         node = shutil.which("node")
         self.assertIsNotNone(node, "node (22.6+) is needed to run the sign-in")
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("auth.ts", "auth.config.ts", "account-email.ts", "actions.ts", "two-factor.ts", "return-to.ts",
-                         "tenant-link-one-site.ts", "tenant-link-single.ts", "platform-staff.ts"):
+                         "tenant-link-one-site.ts", "tenant-link-single.ts", "platform-staff.ts", "register-provision.ts",
+                         "register-provision-default.ts", "register-link.ts", "signup-source.ts"):
                 shutil.copy(os.path.join(AUTH_GROUP, name), os.path.join(tmp, name))
             shutil.copy(os.path.join(HERE, suite), os.path.join(tmp, suite))
             shutil.copytree(os.path.join(HERE, "two-factor-stubs"), os.path.join(tmp, "two-factor-stubs"))
@@ -504,6 +517,7 @@ class TestTwoFactorSignIn(unittest.TestCase):
                 [node, "--experimental-strip-types", "--no-warnings",
                  "--import", "./two-factor-stubs/register.mjs", "--test", suite],
                 capture_output=True, text=True, timeout=120, cwd=tmp,
+                env=dict(os.environ, **({"REAL_REGISTER": "1"} if real_register else {})),
             )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)

@@ -49,6 +49,11 @@
       "_comment": "Since 1.28.0 the living marketing calendar (Ray, 2026-09-11: \"i want it alive like schedule move as time pass\"): a server page that loads api.lms.marketing_calendar in the render (never in an effect) and draws where the school year is today, the next campaign window with its countdown, the upcoming windows with dates, countdown, theme and status badge, and the iCalendar feed to subscribe to. System Manager territory on the server; the host's LMS role gate answers first. The actions (app/actions/handson/all/lms/calendar/) and the service (app/services/all/lms/marketing-calendar.ts) ride the directory mappings above."
     },
     {
+      "from": "templates/app/(auth)/supacharge-register-provision.ts",
+      "to": "app/(auth)/supacharge-register-provision.ts",
+      "_comment": "Queue item 663: what becomes of a sign-up (a pupil through api.user.register_user with a date of birth, a parent through api.lms.partner_signup), registered with auth_sdk's provisioning registry by the integration below. Its words and fields are components/custom/supacharge-auth/supacharge-register.ts."
+    },
+    {
       "from": "templates/app/partner",
       "to": "app/partner",
       "_comment": "Since 1.37.0 /partner/signup, the page the landing's \"Become a Sponsor or Partner\" card (LMS_LANDING_CONFIG.partners.join, lms-partners-section.tsx) links its \"Become a partner\" button to: a public form (name, organisation, email, password, and how you'd like to help: fund a learner / sponsor a school programme / partner) that creates a partner account through api.lms.partner_signup on the platform gateway, with no session credentials (requireAuth: false), sending organisation and help_type, which rlms stores on LMS Partner Profile. The action is app/actions/handson/all/lms/partner/ and the service app/services/all/lms/partner.ts, both on the directory mappings above. The card never links to a chat app or a phone number."
@@ -370,6 +375,16 @@
   "devDependencies": {},
   "integrations": [
     {
+      "target": "components/custom/auth/register-registry.ts",
+      "placeholder": "// @rokct-sdk-register-start",
+      "replacement": "  { id: \"lms-register\", load: () => import(\"@/components/custom/supacharge-auth/supacharge-register\") },"
+    },
+    {
+      "target": "app/(auth)/register-provision.ts",
+      "placeholder": "// @rokct-sdk-register-provision-start",
+      "replacement": "  { id: \"lms-register-provision\", load: () => import(\"@/app/(auth)/supacharge-register-provision\") },"
+    },
+    {
       "target": "app/handson/sidebar-client.tsx",
       "placeholder": "// @rokct-sdk-nav-start",
       "replacement": "  { href: \"/handson/all/lms\", label: \"Learning\" },"
@@ -503,6 +518,8 @@
   ],
   "requires": [
     "app/(auth)/actions.ts",
+    "app/(auth)/register-provision.ts",
+    "app/(auth)/register-provision-default.ts",
     "app/actions/base/landing.ts",
     "app/actions/base/legal.ts",
     "app/config/platform.ts",
@@ -514,6 +531,7 @@
     "app/services/base/platform-gateway.ts",
     "app/services/common/base.ts",
     "app/styles/rokct-marquee.css",
+    "components/custom/auth/register-registry.ts",
     "components/custom/branding.tsx",
     "components/custom/flip-card.tsx",
     "components/custom/footer-chrome.tsx",

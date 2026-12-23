@@ -26,14 +26,14 @@ export function DashboardHeader({ fullName, streak }: DashboardHeaderProps) {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-foreground">
           Hey,{" "}
           <a href="/handson/all/lms/me/profile" className="hover:underline">
             {fullName || "Student"}
           </a>{" "}
           👋
         </h1>
-        <p className="text-gray-500 mt-1">{t("lms.resume_where_you_left_off")}</p>
+        <p className="text-muted-foreground mt-1">{t("lms.resume_where_you_left_off")}</p>
       </div>
       {streak && (
         <div className="bg-orange-100 flex items-center gap-2 px-3 py-1.5 rounded-full text-orange-700 font-medium">
