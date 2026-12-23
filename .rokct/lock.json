@@ -67,10 +67,10 @@
       "git": "https://github.com/RokctAI/agent",
       "path": "../agent/lms/nextjs",
       "ref": "main",
-      "commit": "46744a390da570e2a780d355f7b086ff75baaa11",
+      "commit": "597cc429256b249b8d033b589601bae82d0012f9",
       "version": "1.47.0",
       "install_py_sha256": "65a891707fd3c741b55681a8cb05ad4dd2d0833ee5643f490928267891144741",
-      "content_sha256": "3afd821fc9fb6aaa5cd2ba055b2dc15509a6f9f22ffc0ab278b6d8dd6df98cd3"
+      "content_sha256": "6209659be1d767e01922ceb117de2e682a842958ce3a22b0183ce0f80e463bc2"
     }
   ]
 }

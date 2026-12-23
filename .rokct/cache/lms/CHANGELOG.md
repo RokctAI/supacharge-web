@@ -8,7 +8,8 @@
 * A pupil under 18 whose parent unlinked them reads why everything is closed, that nothing is lost, and how to ask again.
 * The pages around a parent's yes read in Afrikaans.
 * The "Scroll to top" arrow hides again at the top of a page. It stood on every page all the time, over whatever lay under it.
-  Built by Claude Duet.
+* The front page and the sponsors' page say only what is built: one alert (a skipped session), the questions before a skip without a
+  pass mark, the emailed six numbers, no Practice or knowledge bites until they hold questions. Built by Claude Duet.
 
 ## 1.46.0
 
