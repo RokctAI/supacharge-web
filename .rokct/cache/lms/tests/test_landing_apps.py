@@ -3930,10 +3930,12 @@ class TestCompanyLinks(unittest.TestCase):
     def test_footer_links_end_with_about_then_team(self):
         links = lift_footer_links()
         self.assertEqual(links[-2:], [("About", "/about"), ("Team", "/team")])
-        # Everything before them is still a section anchor on the page.
+        # Everything before them is a section of the landing, by its full
+        # address: the footer also ends /about, /team and /legal, where a
+        # bare "#sessions" goes nowhere.
         for label, href in links[:-2]:
             with self.subTest(label=label):
-                self.assertTrue(href.startswith("#"), href)
+                self.assertTrue(href.startswith("/landing#"), href)
         # Each route linked once.
         hrefs = [href for _, href in links]
         self.assertEqual(len(hrefs), len(set(hrefs)))
@@ -3942,7 +3944,7 @@ class TestCompanyLinks(unittest.TestCase):
         """corporate_sdk 1.1.0 installs templates/app/about and
         templates/app/team; every non-anchor href in the header menu and the
         footer nav is one of those two."""
-        routes = {href for _, href in lift_footer_links() if not href.startswith("#")}
+        routes = {href for _, href in lift_footer_links() if not href.startswith("/landing#")}
         menu = lift_header_menu()
         routes |= {link["href"] for link in menu["links"]}
         self.assertEqual(routes, set(self.COMPANY_ROUTES))

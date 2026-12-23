@@ -1579,12 +1579,14 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
 
   footer: {
     motto: "To the next level",
+    // The full address, because the footer also ends /about, /team and
+    // /legal, where a bare "#sessions" goes nowhere.
     links: [
-      { label: "Sessions", href: "#sessions" },
-      { label: "Subjects", href: "#subjects" },
-      { label: "Tutors", href: "#tutors" },
-      { label: "Partners", href: "#partners" },
-      { label: "FAQ", href: "#faq" },
+      { label: "Sessions", href: "/landing#sessions" },
+      { label: "Subjects", href: "/landing#subjects" },
+      { label: "Tutors", href: "/landing#tutors" },
+      { label: "Partners", href: "/landing#partners" },
+      { label: "FAQ", href: "/landing#faq" },
       // The company pages, since 1.31.1 (Ray, 2026-09-11, 20:44:16Z:
       // "https://supacharge.school/about we have no way to get here and
       // its so disconnected to the rest of the site"): the two routes

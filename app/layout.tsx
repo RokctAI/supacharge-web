@@ -10,6 +10,7 @@ import { buildSiteMetadata } from "@/app/lib/site-metadata";
 import { SITE_NAME, SITE_URL } from "@/app/site";
 import { loadSiteMetadata } from "@/components/custom/landing/site-metadata";
 import { SessionProvider } from "@/components/custom/session-provider";
+import { SiteToaster } from "@/components/custom/site-toaster";
 import { ThemeProvider } from "@/components/custom/theme-provider";
 import { getRequestLocale } from "@/app/lib/i18n/server";
 
@@ -99,6 +100,7 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <SessionProvider>{children}</SessionProvider>
+          <SiteToaster />
         </ThemeProvider>
         <script
           type="application/ld+json"
