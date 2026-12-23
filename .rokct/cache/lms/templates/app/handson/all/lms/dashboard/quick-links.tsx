@@ -18,6 +18,8 @@ import Link from "next/link";
 import type { LmsNavLink } from "@/app/actions/handson/all/lms/user/actions";
 
 import t from "@/app/lib/i18n";
+import { tx } from "@/app/lib/i18n/phrases";
+
 export function QuickLinks({ links }: { links: LmsNavLink[] }) {
   if (links.length === 0) return null;
   return (
@@ -28,9 +30,9 @@ export function QuickLinks({ links }: { links: LmsNavLink[] }) {
           href={link.href}
           className="rounded-lg border px-4 py-3 hover:bg-muted"
         >
-          <span className="block font-medium text-foreground">{link.label}</span>
+          <span className="block font-medium text-foreground">{tx(link.label)}</span>
           <span className="block text-sm text-muted-foreground">
-            {link.description}
+            {tx(link.description)}
           </span>
         </Link>
       ))}

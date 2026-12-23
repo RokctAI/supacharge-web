@@ -21,7 +21,7 @@
 
 import type { ReactNode } from "react";
 
-import { fetchLearnerState } from "@/app/actions/handson/all/lms/consent/actions";
+import { fetchLearnerState, parentLeft } from "@/app/actions/handson/all/lms/consent/actions";
 
 import { AskParent } from "./_consent/ask-parent";
 import { BirthDate } from "./_consent/birth-date";
@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
 
 export default async function LessonsLayout({ children }: { children: ReactNode }) {
   const state = await fetchLearnerState();
-  if (state === "needs_parent") return <AskParent />;
+  if (state === "needs_parent") return <AskParent closed={await parentLeft()} />;
   if (state === "needs_birth_date") return <BirthDate />;
   if (state === "unknown") return <NoAnswer />;
   return <>{children}</>;

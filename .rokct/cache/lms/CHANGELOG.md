@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.47.0
+
+* "Your plan" (`/handson/all/lms/plan`), first link on the lessons page for a pupil and a parent: the next payment, cancelling and
+  carrying on. The price and the page say it before anybody pays: cancel any time, a month already paid isn't refunded. No refund
+  is offered on purpose (Ray, 2026-12-23: "Yes, like Netflix").
+* A pupil under 18 whose parent unlinked them reads why everything is closed, that nothing is lost, and how to ask again.
+* The pages around a parent's yes read in Afrikaans. Built by Claude Duet.
+
 ## 1.46.0
 
 * Mathematics in Grades 10 to 12 opens first (Ray, 2026-12-23: "Yes, Maths first"). "Opening soon" says so, and the full page

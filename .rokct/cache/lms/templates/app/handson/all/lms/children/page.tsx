@@ -21,6 +21,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -46,6 +47,7 @@ import { ChildProgress } from "./child-progress";
 import { LinkedLearners } from "./linked-learners";
 
 import t from "@/app/lib/i18n";
+import { tx } from "@/app/lib/i18n/phrases";
 const GRADES = ["R", "1", "2", "3"];
 const AVATARS = [
   "lion",
@@ -207,9 +209,15 @@ export default function ChildrenPage() {
             their profiles and follow their progress here.
           </p>
         </div>
-        {!adding && (
-          <Button onClick={() => setAdding(true)}>{t("lms.add_a_child")}</Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {/* A parent's home has no other links, and cancelling is easy to find (Ray, 2026-12-23). */}
+          <Button asChild variant="outline">
+            <Link href="/handson/all/lms/plan">{tx("Your plan")}</Link>
+          </Button>
+          {!adding && (
+            <Button onClick={() => setAdding(true)}>{t("lms.add_a_child")}</Button>
+          )}
+        </div>
       </div>
 
       <LinkedLearners />

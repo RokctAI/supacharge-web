@@ -25,6 +25,8 @@
 export interface PartnerStatus {
   has_partner?: boolean;
   learning?: string;
+  /** The parent or guardian who had said yes unlinked the pupil since. */
+  parent_left?: boolean;
 }
 
 export type LearnerState =

@@ -55,7 +55,7 @@ export function LinkedLearners() {
               size="sm"
               variant="outline"
               onClick={async () => {
-                const sure = `${tx("Take back your yes for")} ${learner.student_name}? ${tx("Their lessons on this website close until a parent or guardian says yes again.")}`;
+                const sure = `${tx("Take back your yes for")} ${learner.student_name}? ${tx("Their lessons and their Library close until a parent or guardian says yes again. Nothing is deleted, you stop paying for them, and the days you already paid for stay.")}`;
                 if (!confirm(sure)) return;
                 const result = await takeBackAction(learner.student);
                 if (!result.success) return void toast.error(tx(result.error));

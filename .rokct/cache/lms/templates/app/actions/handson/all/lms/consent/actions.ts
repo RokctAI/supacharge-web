@@ -45,6 +45,12 @@ export async function fetchLearnerState(): Promise<LearnerState> {
   return learnerState(role, await ConsentService.partner());
 }
 
+/** Whether lessons were open until a parent took their yes back: the page then says why they closed. */
+export async function parentLeft(): Promise<boolean> {
+  if (!(await getPlatformSession())?.user) return false;
+  return (await ConsentService.partner())?.parent_left === true;
+}
+
 const AskSchema = z.object({
   email: z.string().trim().email("Please enter your parent's or guardian's email address."),
   relationship: z.enum(["parent", "guardian"]),

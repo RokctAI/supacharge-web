@@ -30,8 +30,12 @@ import { tx } from "@/app/lib/i18n/phrases";
 /** Where the parent types the numbers. */
 const ACCEPT_PATH = "/partner/accept";
 
-/** What a pupil under 18 sees until a parent or guardian has said yes. */
-export function AskParent() {
+/**
+ * What a pupil under 18 sees until a parent or guardian has said yes.
+ * `closed`: they had a yes and the parent unlinked them. Everything then
+ * closes, the Library too (Ray, 2026-12-23), and this says why.
+ */
+export function AskParent({ closed = false }: { closed?: boolean }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [relationship, setRelationship] = useState<Relationship>("parent");
@@ -107,7 +111,9 @@ export function AskParent() {
       </CardHeader>
       <CardContent className="space-y-5">
         <p className="text-muted-foreground">
-          {tx("You are under 18, so a parent or guardian has to say yes before your lessons open. Saying yes costs nothing.")}
+          {closed
+            ? tx("Your parent or guardian isn't linked to you any more. You are under 18, so your lessons and your Library are closed until a parent or guardian says yes again. Nothing is lost: everything is still there and opens again with that yes, which costs nothing.")
+            : tx("You are under 18, so a parent or guardian has to say yes before your lessons open. Saying yes costs nothing.")}
         </p>
         <form
           className="space-y-5"

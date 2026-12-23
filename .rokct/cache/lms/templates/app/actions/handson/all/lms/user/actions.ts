@@ -70,6 +70,9 @@ export async function updateProfileAction(
 /** Roles that see the Instructor link: the instructor page's reads are System Manager on the server. */
 const INSTRUCTOR_NAV_ROLES = ["System Manager", "Administrator"];
 
+/** Who runs the school: the server's own list for the payments (lms/pulsar/lib/people.py STAFF). */
+const OWNER_NAV_ROLES = [...INSTRUCTOR_NAV_ROLES, "Business Admin"];
+
 export interface LmsNavLink {
   href: string;
   label: string;
@@ -77,21 +80,34 @@ export interface LmsNavLink {
 }
 
 /**
- * The LMS dashboard's quick links, by the one role the sign-in answered. A
- * pupil ("user") gets none: My Children is a parent's page and Instructor
- * is for staff.
+ * The LMS dashboard's quick links, by the one role the sign-in answered.
+ * Everybody gets their plan, so that cancelling is easy to find (Ray,
+ * 2026-12-23). My Children is a parent's page and Instructor is for staff.
  */
 export async function fetchLmsNavLinks(): Promise<LmsNavLink[]> {
   if (!(await verifyLmsRole())) return [];
   const role = (await getPlatformSession())?.user?.roles?.[0] ?? "user";
-  if (role === "user") return [];
+  const plan: LmsNavLink = {
+    href: "/handson/all/lms/plan",
+    label: "Your plan",
+    description: "The next payment, and cancelling",
+  };
+  if (role === "user") return [plan];
   const links: LmsNavLink[] = [
+    plan,
     {
       href: "/handson/all/lms/children",
       label: "My Children",
       description: "Grades R-3 child profiles on your account",
     },
   ];
+  if (OWNER_NAV_ROLES.includes(role)) {
+    links.push({
+      href: "/handson/all/lms/payments",
+      label: "Payments",
+      description: "Who paid, and giving a payment back when it was our fault",
+    });
+  }
   if (INSTRUCTOR_NAV_ROLES.includes(role)) {
     links.push({
       href: "/handson/all/lms/instructor",
