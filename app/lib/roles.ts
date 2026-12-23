@@ -14,13 +14,12 @@
  *   2. Only the LMS gate is carried: rokctapp's HR / CRM / supply-chain /
  *      finance / lending / employee-separation gates have no consumer here.
  *
- * The role lookup rides the universal platform gateway (`gatewayCall`:
- * `{ cmd: "frappe.client.get_list", payload }` POSTed to
- * `/api/v1/method/rokct.platform.api`), never a per-method URL.
+ * The gate asks one thing: is somebody signed in. Who may read or change
+ * what is the server's answer, on every call, with the person's own
+ * credentials. It used to read the person's `Has Role` rows first; the server
+ * lets only its administrators read those, so every pupil and parent was
+ * taken for a stranger and found each lessons page empty.
  */
-import { getClient } from "@/app/lib/client";
-import { gatewayCall } from "@/app/lib/gateway-rpc";
-import { LMS_ROLES } from "@/app/lib/role_constants";
 import { getCurrentSession } from "@/app/lib/session";
 
 async function sessionEmail(): Promise<string | null> {
@@ -30,33 +29,7 @@ async function sessionEmail(): Promise<string | null> {
   return session?.user?.email ?? null;
 }
 
-/** True when the signed-in user holds at least one of `roles`. */
-async function hasAnyRole(roles: string[]): Promise<boolean> {
-  const email = await sessionEmail();
-  if (!email) return false;
-  try {
-    const client = await getClient();
-    const rows = await gatewayCall<{ role: string }[]>(
-      client.app,
-      "frappe.client.get_list",
-      {
-        doctype: "Has Role",
-        filters: { parent: email, role: ["in", roles] },
-        fields: ["role"],
-        limit_page_length: 1,
-      },
-    );
-    return Array.isArray(rows) && rows.length > 0;
-  } catch (e) {
-    console.error("Role check failed", e);
-    return false;
-  }
-}
-
-/**
- * Verifies that the current user is an LMS Student, LMS Instructor,
- * System Manager or Administrator.
- */
+/** True when somebody is signed in; the server decides what they may do. */
 export async function verifyLmsRole(): Promise<boolean> {
-  return hasAnyRole(LMS_ROLES);
+  return (await sessionEmail()) !== null;
 }
