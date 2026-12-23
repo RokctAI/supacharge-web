@@ -45,6 +45,7 @@
 // `[[PLACEHOLDER]]` token, never a guess: `LMS_LANDING_PLACEHOLDERS` lists
 // them so a host can find every one.
 
+import { OPENING_SOON, SOON_LINKS, SOON_SECTIONS } from "@/components/custom/landing/lms-opening-soon";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { RiBookOpenLine, RiCalendarScheduleLine, RiClipboardLine, RiBookShelfLine, RiTrophyLine, RiUserLine, RiGroupLine, RiWallet3Line } from "@remixicon/react";
 
@@ -576,7 +577,7 @@ export interface PartnersConfig {
   alertsHeading: string;
   alerts: string[];
   boundary: string;
-  sponsors: { heading: string; text: string };
+  sponsors?: { heading: string; text: string };
   /**
    * The dark "Become a Sponsor or Partner" card under the three partner
    * cards (1.37.0). Its button opens this site's own partner signup page
@@ -584,7 +585,7 @@ export interface PartnersConfig {
    * a chat app or any other off-site contact link.
    */
   join?: PartnersJoinConfig;
-  cta: { label: string; sub: string };
+  cta?: { label: string; sub: string };
 }
 
 /** One "way to give" line on the sponsor/partner card. */
@@ -614,8 +615,6 @@ export interface PricingConfig {
     select: (plan: string) => string;
     perMonth: string;
     perYear: string;
-    perUserMonth: string;
-    perUserYear: string;
     /** The period on a one-off plan (the Holiday Programme), as the app's plan card puts it: "R449 . once off". */
     onceOff: string;
     /** Front CTA on a plan card; flips it to the features. */
@@ -689,9 +688,9 @@ export interface LmsLandingConfig {
  */
 export const LMS_LANDING_PLACEHOLDERS: { token: string; needed: string }[] = [
   {
-    token: "testimonials.items (was [[TESTIMONIAL_n_QUOTE]] / _NAME / _ROLE)",
+    token: "testimonials (null)",
     needed:
-      "Five real student, parent or teacher quotes with names and roles - none exist in any source yet. ALL FIVE entries on the page now (Naledi, Shireen, Sipho, Lerato, Yusuf) are PLACEHOLDER stand-ins written to make the section read as finished, not real customers - the last two were added after the first three and are no more real than they are: replace all five, then delete this row. They deliberately carry no marks, percentages or measured outcomes, and no surnames, schools or employers, so keep any replacement free of result claims the product cannot evidence.",
+      "Real student, parent or teacher quotes with names and roles, which nobody has given yet. The section stays off the page until they are here.",
   },
 ];
 
@@ -891,7 +890,7 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
     // the badge, the two live ones do not. Since 1.36.1 (Ray, 2026-10-02,
     // approving the regrouping) the tabs are the CAPS phases by subject
     // set - Grades R to 3, 4 to 6, 7 to 9, 10 to 12 - so Grade 7 sits in
-    // the Senior Phase tab as its `pending` chip: Grades 8 and 9 are live,
+    // the Senior Phase tab as its `pending` chip: Grades 8 and 9 come first,
     // Grade 7 is on the way, and nothing Grade 7 alone takes is listed. The
     // live subjects and duos are lms/team/tutors/CAPS/roster.json's
     // (`subjects` for Grades 10 to 12, `senior_phase` for Grades 8 to 9),
@@ -1010,14 +1009,14 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       },
       {
         // The default tab (Ray, 2026-10-02: "default to grade 8-9"; the
-        // Senior Phase tab since 1.36.1). Grades 8 and 9 are live: the
+        // Senior Phase tab since 1.36.1). Grades 8 and 9 have an evening each: the
         // weekly grid gives each four subjects on four weekday evenings
         // (Monday, Tuesday, Wednesday, Friday) plus Technology on Thursday
         // since 1.36.14 (lessons still to come), no free evening. Grade 7
         // is the phase's first year and on its way - the `pending` chip.
         name: "Senior Phase",
         grades: "Grades 7 to 9",
-        text: "Grades 8 and 9 are live: a subject on every weekday evening, with Technology on Thursday still to come, and the same tutor duos who take you through to matric. Grade 7 is on the way: five subjects, one every weekday afternoon (15:00, 16:30 and 18:00), with Technology still to come.",
+        text: "Grades 8 and 9: a subject on every weekday evening, with Technology on Thursday still to come, and the same tutor duos who take you through to matric. Grade 7 is on the way: five subjects, one every weekday afternoon (15:00, 16:30 and 18:00), with Technology still to come.",
         pending: { grades: "Grade 7", badge: "soon" },
         subjects: [
           { name: "Mathematics", tutors: ["Sifiso Zulu", "John Petersen"] },
@@ -1521,8 +1520,6 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       select: (plan) => `Choose ${plan}`,
       perMonth: "/month",
       perYear: "/year",
-      perUserMonth: "/student/month",
-      perUserYear: "/student/year",
       onceOff: "· once off",
       seeIncluded: "See what's included",
       included: "What's included",
@@ -1544,7 +1541,7 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       {
         question: "Which subjects and grades?",
         answer:
-          "Grades 8 to 12 are live today, with the same tutors all the way through. Grades 8 and 9: Mathematics, Natural Sciences, Social Sciences and Economic and Management Sciences. Grades 10 to 12: Mathematics, Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy. On the way: Grade 7, the first year of the Senior Phase; Grades 4 to 6, the Intermediate Phase; and Foundation Phase, Grades R to 3, as its own kids mode - one live tutor, game-style rounds in Mathematics and English Home Language, in one app a parent and child share.",
+          "Grades 8 to 12, with the same tutors all the way through. Grades 8 and 9: Mathematics, Natural Sciences, Social Sciences and Economic and Management Sciences. Grades 10 to 12: Mathematics, Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy. On the way: Grade 7, the first year of the Senior Phase; Grades 4 to 6, the Intermediate Phase; and Foundation Phase, Grades R to 3, as its own kids mode - an AI tutor, game-style rounds in Mathematics and English Home Language, in one app a parent and child share.",
       },
       {
         question: "Does this work for IEB?",
@@ -1574,66 +1571,23 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
     ],
   },
 
-  // PLACEHOLDER CONTENT - these five are stand-ins, not real customers.
-  // Ray asked for the section to read as finished ahead of launch and will
-  // replace them with genuine quotes; LMS_LANDING_PLACEHOLDERS still carries
-  // the row, because the need for real ones is real and unmet. All FIVE are
-  // stand-ins - Ray asked for two more than the original three (2026-09-09:
-  // "i need you to add 2 more so when i replace i will replace all. right
-  // now is about the design") so the row's layout can be judged at its real
-  // length, so there is no genuine quote among them to tell apart. Written to
-  // the same rule the rest of this file follows: they describe experience
-  // of things the product actually does - the break, the partner's weekly
-  // report, the two-teacher format, tomorrow's recording of a missed
-  // session - and carry no marks, no percentages and no measured outcome,
-  // so nothing here is a result claim the product would have to stand
-  // behind. First names only, with no surname, school or employer, so none
-  // of them reads as a traceable person. Swap all five items, not the
-  // shape, and delete the registry row when the real ones land.
-  testimonials: {
-    heading: "From students, parents and teachers",
-    items: [
-      {
-        quote:
-          "The break is the part I did not expect to need. I send in what I missed while the tutor is still teaching without anyone seeing me do it, and it comes back answered in the break, and the second teacher explains it another way anyway.",
-        author: "Naledi",
-        role: "Grade 11 learner",
-      },
-      {
-        quote:
-          "The weekly report tells me what she actually attended, not just what she tells me. That alone has taken the arguing out of our evenings.",
-        author: "Shireen",
-        role: "Parent of a Grade 10 learner",
-      },
-      {
-        quote:
-          "My learners arrive having already seen the topic twice, taught two different ways. That turns my period into a discussion instead of a first explanation.",
-        author: "Sipho",
-        role: "Physical Sciences teacher",
-      },
-      {
-        quote:
-          "When I miss a session the recording is in my library the next day, so I am not starting the next one already behind.",
-        author: "Lerato",
-        role: "Grade 12 learner",
-      },
-      {
-        quote:
-          "Two teachers on the same topic is what sold me. He hears it the way the examiners mark it, then again from first principles, and it is the second telling he repeats back to me.",
-        author: "Yusuf",
-        role: "Parent of a Grade 9 learner",
-      },
-    ],
-  },
+  // Off the page until there are real quotes. The five that stood here were
+  // stand-ins for judging the design (Ray, 2026-09-09: "right now is about the
+  // design"), and nobody real had said them, so a visitor must not read them
+  // as reviews. The section, its nav stop and its scrolling row come back by
+  // themselves once this holds real quotes ({ heading, items }).
+  testimonials: null,
 
   footer: {
     motto: "To the next level",
+    // The full address, because the footer also ends /about, /team and
+    // /legal, where a bare "#sessions" goes nowhere.
     links: [
-      { label: "Sessions", href: "#sessions" },
-      { label: "Subjects", href: "#subjects" },
-      { label: "Tutors", href: "#tutors" },
-      { label: "Partners", href: "#partners" },
-      { label: "FAQ", href: "#faq" },
+      { label: "Sessions", href: "/landing#sessions" },
+      { label: "Subjects", href: "/landing#subjects" },
+      { label: "Tutors", href: "/landing#tutors" },
+      { label: "Partners", href: "/landing#partners" },
+      { label: "FAQ", href: "/landing#faq" },
       // The company pages, since 1.31.1 (Ray, 2026-09-11, 20:44:16Z:
       // "https://supacharge.school/about we have no way to get here and
       // its so disconnected to the rest of the site"): the two routes
@@ -1646,6 +1600,13 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
     legal: `© ${new Date().getFullYear()} ROKCT INTELLIGENCE (PTY) LTD`,
   },
 };
+
+// Until the doors open the page says less (lms-opening-soon.ts); everything above waits unchanged.
+if (OPENING_SOON) {
+  Object.assign(LMS_LANDING_CONFIG, SOON_SECTIONS);
+  if (LMS_LANDING_CONFIG.footer) LMS_LANDING_CONFIG.footer.links = SOON_LINKS;
+  LMS_SHOWN_APPS.length = 0;
+}
 
 /** The label every sign-up call to action on the page uses. */
 export const LMS_SIGNUP_LABEL = SIGNUP_LABEL;

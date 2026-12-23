@@ -42,6 +42,7 @@ import React from "react";
 
 import { LmsTheme } from "@/components/custom/landing/lms-theme";
 import { LMS_ROOT_CLASS } from "@/components/custom/landing/lms-theme-classes";
+import { OPENING_SOON, SOON_CSS } from "@/components/custom/landing/lms-opening-soon";
 import type {
   PageSectionMeta,
   PageSectionProps,
@@ -63,5 +64,10 @@ export const meta: PageSectionMeta = {
 };
 
 export default function LmsThemeSection(_props: PageSectionProps) {
-  return <LmsTheme />;
+  return (
+    <>
+      <LmsTheme />
+      {OPENING_SOON && <style>{SOON_CSS}</style>}
+    </>
+  );
 }

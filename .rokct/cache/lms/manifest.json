@@ -1,6 +1,6 @@
 {
   "name": "lms_sdk",
-  "version": "1.44.1",
+  "version": "1.44.3",
   "_comment_version_1_44_0": "1.44.0: landing copy reads in Afrikaans when the visitor picks AF (tx() phrase book in lms.json af.__phrases; needs base_sdk >= 1.66.0 for app/lib/i18n/phrases.ts). Afrikaans is machine-drafted and needs a fluent skim.",
   "_comment_version_1_43_1": "1.43.1: landing sections rise and fade in as they scroll into view (CSS scroll-driven, no JS, off under reduced motion; Ray 2026-11-20 motion pass). Nothing to install.",
   "_comment_version_1_42_3": "1.42.3: style only (motion pass, Ray 2026-11-14). milestone dots and floating nav animate named properties with ease-out and honour reduced motion. Nothing to install.",
@@ -190,6 +190,10 @@
       "from": "templates/components/custom/landing/lms-milestone.ts",
       "to": "components/custom/landing/lms-milestone.ts",
       "_comment": "1.36.16: the 2026 GSE Digital Startup Accelerator selection, every word of it in one place - the landing's milestone band (lms-milestone-section.tsx) and the About page's Programmes strip (lms-founder-section.client.tsx) read it. A selection, never an award or partnership; no programme logo."
+    },
+    {
+      "from": "templates/components/custom/landing/lms-opening-soon.ts",
+      "to": "components/custom/landing/lms-opening-soon.ts"
     },
     {
       "from": "templates/components/custom/landing/lms-founders.ts",
@@ -499,6 +503,11 @@
       "target": "components/custom/landing/page-sections.ts",
       "placeholder": "// @rokct-sdk-page-sections-start",
       "replacement": "  { id: \"lms-founder-section\", load: () => import(\"@/components/custom/lms-founder-section\") },"
+    },
+    {
+      "target": "components/custom/auth/register-registry.ts",
+      "placeholder": "// @rokct-sdk-register-start",
+      "replacement": "  { id: \"lms-register\", load: () => import(\"@/components/custom/supacharge-auth/supacharge-register\") },"
     }
   ],
   "requires": [

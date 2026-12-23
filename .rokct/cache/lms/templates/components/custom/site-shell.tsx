@@ -42,6 +42,7 @@ import { SiteCredit } from "@/components/custom/site-credit";
 import { LANDING_CONFIG } from "@/components/custom/landing/landing-config";
 import { LmsTheme } from "@/components/custom/landing/lms-theme";
 import { LMS_ROOT_CLASS } from "@/components/custom/landing/lms-theme-classes";
+import { OPENING_SOON, SOON_CSS } from "@/components/custom/landing/lms-opening-soon";
 import { LmsWordmark } from "@/components/custom/landing/lms-wordmark";
 import { SUPACHARGE_AUTH_COPY, supachargeAuthPanel } from "@/components/custom/supacharge-auth/supacharge-auth-copy";
 
@@ -59,6 +60,7 @@ export function SiteShell({ children, openLoginPopup, openSignupPopup }: SiteShe
   return (
     <div className={`${LMS_ROOT_CLASS} sa-root flex flex-col min-h-screen`}>
       <LmsTheme />
+      {OPENING_SOON && <style>{SOON_CSS}</style>}
       <Header openLoginPopup={openLoginPopup} openSignupPopup={openSignupPopup} />
       <main className="sa">
         <div className="sa-wrap sa-g">

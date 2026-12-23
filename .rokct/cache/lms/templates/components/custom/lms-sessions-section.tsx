@@ -38,6 +38,7 @@ import {
   LMS_LANDING_CONFIG,
   LMS_SIGNUP_LABEL,
 } from "@/components/custom/landing/lms-landing-config";
+import { OPENING_SOON } from "@/components/custom/landing/lms-opening-soon";
 import type {
   PageSectionMeta,
   PageSectionProps,
@@ -104,15 +105,17 @@ export function LmsSessionsSection({
           ))}
         </div>
 
-        <div className="flex justify-center">
-          <Link
-            href={signupUrl}
-            className="group sc-btn sc-btn-primary"
-          >
-            {tx(LMS_SIGNUP_LABEL)}
-            <RiArrowRightLine className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
+        {!OPENING_SOON && (
+          <div className="flex justify-center">
+            <Link
+              href={signupUrl}
+              className="group sc-btn sc-btn-primary"
+            >
+              {tx(LMS_SIGNUP_LABEL)}
+              <RiArrowRightLine className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -127,6 +130,7 @@ export const meta: PageSectionMeta = {
   order: 10,
   nav: [{ id: "sessions", label: "Sessions" }],
 };
+if (OPENING_SOON) meta.nav = [{ id: "sessions", label: "Lessons" }];
 
 export default function LmsSessionsPageSection({
   id,

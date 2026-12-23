@@ -36,6 +36,8 @@ const nextConfig = {
     // "Invalid credentials!" while the real cause - no database - was only a
     // server log line. There is now no connection to fail.
     ROKCT_TENANT_LINK: "single-tenant",
+    // auth_sdk >= 1.20.1: where a signed-in person goes. This site has no page at /handson itself.
+    ROKCT_HOME_PAGE: "/handson/all/lms",
   },
 };
 
