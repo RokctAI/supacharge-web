@@ -47,6 +47,7 @@ const full = {
   tutors: { tutors: [{ name: "a", subject: "Mathematics", grades: [8, 12] }, { name: "z", subject: "Mathematics", grades: [4, 5] }, { name: "c", subject: "Accounting", grades: [12] }],
             assistants: [{ name: "e", grade: 9 }, { name: "f", grade: 10 }], gradeFilters: [{ name: "All Grades" }, { name: "FET Phase" }] },
   features: { items: [{ name: "Subjects", lines: ["Grades 7 to 12"] }, { name: "Library" }] },
+  pricing: { heading: "h", blurb: "b" },
   faq: { items: [{ question: "Which subjects and grades?", answer: "all" }] },
 };
 console.log(JSON.stringify({ page: mathsFirst(full as never), words: MATHS_FIRST_WORDS, more: MATHS_FIRST_QUESTIONS }));
@@ -133,6 +134,12 @@ class MathsFirst(unittest.TestCase):
         self.assertEqual([a["name"] for a in self.page["tutors"]["assistants"]], ["f"])
         self.assertEqual(self.page["features"]["items"][0]["lines"], ["Mathematics, Grades 10 to 12"])
         self.assertIn("on the way", self.page["faq"]["items"][0]["answer"])
+
+    def test_new_subjects_join_at_no_extra_cost(self):
+        """Ray, 2026-12-23: the price stays; no subject and no date is promised beside it."""
+        blurb = self.page["pricing"]["blurb"]
+        self.assertIn("no extra cost", blurb)
+        self.assertFalse(re.search("Science|Account|Econom|Geograph|2027|January", blurb), blurb)
 
     def test_it_says_that_the_tutors_are_ai_and_that_a_parent_says_yes(self):
         text = " ".join(self.said)

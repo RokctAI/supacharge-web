@@ -32,6 +32,7 @@ export const MATHS_FIRST_WORDS = {
   later: "On the way after Grades 10 to 12, with the same tutor duos who take you through to matric.",
   tutors: "Two tutors teach Mathematics: one the way the exam is marked, the other from the ground up. Same topic, same example, two ways in. Both are AI.",
   feature: "Mathematics, Grades 10 to 12",
+  price: "One price for everything we teach. New subjects join your plan at no extra cost.",
   subjectsQuestion: "Which subjects and grades?",
   subjectsAnswer: "Mathematics in Grades 10 to 12. Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy are on the way, and so are Grades 4 to 9. Grades R to 3 have a kids mode of their own in the app.",
 };
@@ -50,7 +51,7 @@ export const MATHS_FIRST_QUESTIONS = [
 
 /** The full page, with only the first lessons offered. */
 export function mathsFirst(full: LmsLandingConfig): Partial<LmsLandingConfig> {
-  const { subjects, tutors, features, faq } = full;
+  const { subjects, tutors, features, pricing, faq } = full;
   const words = MATHS_FIRST_WORDS;
   return {
     subjects: subjects && {
@@ -83,6 +84,7 @@ export function mathsFirst(full: LmsLandingConfig): Partial<LmsLandingConfig> {
       ...features,
       items: features.items.map((item) => (item.lines ? { ...item, lines: [words.feature] } : item)),
     },
+    pricing: pricing && { ...pricing, blurb: words.price },
     faq: faq && {
       ...faq,
       items: [

@@ -570,7 +570,7 @@
         "components/custom/site-shell.tsx": "3e1b4dca8613553cb35bc1f3da9b6bf48a73978df6ff6dac47def53b1b4932e6",
         "components/custom/supacharge-auth/supacharge-auth.css": "53f8766fe2413d891a8238b0390d0a38f52ed7d45c4258ecbbe7eecd584502f7",
         "components/custom/supacharge-auth/supacharge-auth-copy.ts": "8e052df7d21bf404a599e4189389dcbdf8999703a6e3fccc623a2d3ff22d8cef",
-        "app/lib/i18n/sdk/lms.json": "1792763385f8d2215f0b230239d52267b6c28f0f81c39da3ff459069178309af",
+        "app/lib/i18n/sdk/lms.json": "299526a51b9d1f21d1d7dddff37f1b6522876159926b2714d27c93be8fb149a7",
         "components/custom/supacharge-auth/supacharge-register.ts": "815e56e05f39dee3cfba7e52432fe19c817813d990e5195090cd4d374b75a69a",
         "app/handson/all/lms/layout.tsx": "7b464201f3812a842cd73a87006d6e79a7bb437afdd2f58b2c46bb447bed8d78",
         "app/handson/all/lms/children/child-progress.tsx": "648832f186276be3a4a39d171bb3c9082a6ce6995f04458d87a532f74d3bde6e",
@@ -586,7 +586,7 @@
         "app/(auth)/supacharge-register-provision.ts": "ad47f7835abb9c75c7e085f0a7496bd3579b237939680098f9b85eb1c008b934",
         "app/partner/accept/page.tsx": "70d9d308e5a423edf51cd9ad320a4bcdef9056210561c0376a8991e8ae1e40d7",
         "app/partner/accept/accept-form.tsx": "ec953cbade39c4be31d1c1911b27ae56fbaaa5133def3aa26e873f858cfeb52b",
-        "components/custom/landing/lms-maths-first.ts": "95d40fb4ee7354a8fd2abd3fdcf5e4dd37ac9fa192873f46722d7e9f4e2f1f77"
+        "components/custom/landing/lms-maths-first.ts": "0fbe719a8341849f27ed401b18bedcd7164dbf3313b105fdd566f9e7df0ba8a2"
       },
       "dependencies": {
         "@editorjs/editorjs": "^2.31.0",
