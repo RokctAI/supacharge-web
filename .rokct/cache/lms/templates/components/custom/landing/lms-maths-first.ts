@@ -28,7 +28,7 @@ export const FIRST_PHASE = "FET Phase";
 export const MATHS_FIRST_WORDS = {
   heading: "We start with Mathematics.",
   blurb: "Grades 10 to 12, term by term on the CAPS annual teaching plan. The other subjects follow.",
-  phase: "Mathematics has its own weekday evening, aired three times so you keep the time you normally attend. The other five subjects are on the way.",
+  phase: "Mathematics has its own weekday evening, aired three times so you keep the time you normally attend. The other subjects are on the way.",
   later: "On the way after Grades 10 to 12, with the same tutor duos who take you through to matric.",
   tutors: "Two tutors teach Mathematics: one the way the exam is marked, the other from the ground up. Same topic, same example, two ways in. Both are AI.",
   feature: "Mathematics, Grades 10 to 12",

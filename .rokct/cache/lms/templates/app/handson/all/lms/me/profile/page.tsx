@@ -85,9 +85,9 @@ export default function ProfilePage() {
               <AvatarImage src={saved.picture} />
               <AvatarFallback className="text-2xl">{saved.first_name[0]}</AvatarFallback>
             </Avatar>
-            <div>
+            <div className="min-w-0">
               <CardTitle className="text-2xl">{`${saved.first_name} ${saved.last_name}`.trim()}</CardTitle>
-              <p className="text-muted-foreground">{saved.email}</p>
+              <p className="break-all text-muted-foreground">{saved.email}</p>
             </div>
           </CardHeader>
           <form
