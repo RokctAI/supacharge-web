@@ -147,9 +147,6 @@ export function LmsPricing({
       })}
     </div>
   );
-      })}
-    </div>
-  );
 
   return (
     <section id={id} className="w-full bg-[var(--sc-surface)] py-16 md:py-24">
