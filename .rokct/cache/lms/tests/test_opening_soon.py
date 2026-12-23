@@ -35,6 +35,27 @@ def soon():
     return json.loads(done.stdout)
 
 
+def maths_first():
+    """The full page as it opens, as node reads it."""
+    landing = os.path.dirname(SOON)
+    with tempfile.TemporaryDirectory() as tmp:
+        with open(os.path.join(tmp, "first.mts"), "w", encoding="utf-8") as f:
+            f.write(re.sub(r"^import type .*$", "", read(os.path.join(landing, "lms-maths-first.ts")), flags=re.M) + """
+const phase = (name, badge) => ({ name, grades: name, text: "t", badge, pending: { grades: "Grade 7" }, subjects: [{ name: "Mathematics", tutors: ["a", "b"] }, { name: "Accounting", tutors: ["c", "d"] }] });
+const full = {
+  subjects: { phases: [phase("Intermediate Phase", "soon"), phase("Senior Phase"), phase("FET Phase")], defaultPhase: "Senior Phase" },
+  tutors: { tutors: [{ name: "a", subject: "Mathematics", grades: [8, 12] }, { name: "z", subject: "Mathematics", grades: [4, 5] }, { name: "c", subject: "Accounting", grades: [12] }],
+            assistants: [{ name: "e", grade: 9 }, { name: "f", grade: 10 }], gradeFilters: [{ name: "All Grades" }, { name: "FET Phase" }] },
+  features: { items: [{ name: "Subjects", lines: ["Grades 7 to 12"] }, { name: "Library" }] },
+  faq: { items: [{ question: "Which subjects and grades?", answer: "all" }] },
+};
+console.log(JSON.stringify({ page: mathsFirst(full as never), words: MATHS_FIRST_WORDS, more: MATHS_FIRST_QUESTIONS }));
+""")
+        done = subprocess.run(["node", "--experimental-strip-types", "--no-warnings", f.name], capture_output=True, text=True, timeout=60)
+    assert not done.returncode, done.stderr
+    return json.loads(done.stdout)
+
+
 def words(value, key=""):
     """Every text a visitor reads."""
     if isinstance(value, dict):
@@ -72,7 +93,7 @@ class OpeningSoon(unittest.TestCase):
 
     def test_nobody_signs_up_by_typing_the_address(self):
         """/register goes to the log-in page when its config says no (auth_sdk), and a sponsor's sign-up to the front page."""
-        self.assertIn("{ enabled: !OPENING_SOON }", read(os.path.join(CUSTOM, "supacharge-auth", "supacharge-register.ts")))
+        self.assertIn("enabled: !OPENING_SOON", read(os.path.join(CUSTOM, "supacharge-auth", "supacharge-register.ts")))
         with open(os.path.join(HERE, "..", "manifest.json"), encoding="utf-8") as f:
             entries = [i["replacement"] for i in json.load(f)["integrations"] if i["target"].endswith("/register-registry.ts")]
         self.assertEqual(len(entries), 1)
@@ -91,6 +112,46 @@ class OpeningSoon(unittest.TestCase):
         missing = [w for w in words(self.page["SOON_SECTIONS"]) + [l["label"] for l in self.page["SOON_LINKS"]] + [self.page["SOON_HEADLINE"]]
                    if w not in known | SAME_IN_BOTH]
         self.assertEqual(missing, [])
+
+
+class MathsFirst(unittest.TestCase):
+    """Ray, 2026-12-23: "Yes, Maths first"."""
+
+    @classmethod
+    def setUpClass(cls):
+        out = maths_first()
+        cls.page, cls.said = out["page"], words(out["words"]) + words(out["more"])
+
+    def test_only_mathematics_in_grades_10_to_12_is_offered(self):
+        phases = self.page["subjects"]["phases"]
+        self.assertEqual(self.page["subjects"]["defaultPhase"], "FET Phase")
+        self.assertEqual([p.get("badge") for p in phases], ["soon", "soon", None])
+        self.assertTrue(all("pending" not in p for p in phases[1:2]))
+        self.assertEqual(phases[2]["subjects"], [{"name": "Mathematics", "tutors": ["a", "b"]}, {"name": "Accounting", "badge": "soon"}])
+        self.assertEqual([t["name"] for t in self.page["tutors"]["tutors"]], ["a"])
+        self.assertEqual([a["name"] for a in self.page["tutors"]["assistants"]], ["f"])
+        self.assertEqual(self.page["features"]["items"][0]["lines"], ["Mathematics, Grades 10 to 12"])
+        self.assertIn("on the way", self.page["faq"]["items"][0]["answer"])
+
+    def test_it_says_that_the_tutors_are_ai_and_that_a_parent_says_yes(self):
+        text = " ".join(self.said)
+        self.assertIn("No, they are AI.", text)
+        self.assertIn("Say yes before their first lesson.", text)
+
+    def test_the_page_uses_it_and_the_names_are_the_pages_own(self):
+        config = read(os.path.join(os.path.dirname(SOON), "lms-landing-config.ts"))
+        self.assertIn("} else {\n  Object.assign(LMS_LANDING_CONFIG, mathsFirst(LMS_LANDING_CONFIG));\n}", config)
+        for name in ('name: "FET Phase"', 'question: "Which subjects and grades?"', 'subject: "Mathematics"'):
+            self.assertIn(name, config)
+
+    def test_opening_soon_says_the_same(self):
+        text = " ".join(words(soon()["SOON_SECTIONS"]))
+        self.assertIn("Mathematics opens first", text)
+        self.assertIn("We start with Mathematics in Grades 10 to 12.", text)
+
+    def test_it_reads_in_afrikaans_too(self):
+        known = {k for d in walk(json.loads(read(PHRASES))["af"]) for k in d}
+        self.assertEqual([w for w in self.said if w not in known and w not in ("Mathematics", "FET Phase")], [])
 
 
 def walk(value):

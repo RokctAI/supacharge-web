@@ -45,6 +45,7 @@
 // `[[PLACEHOLDER]]` token, never a guess: `LMS_LANDING_PLACEHOLDERS` lists
 // them so a host can find every one.
 
+import { mathsFirst } from "@/components/custom/landing/lms-maths-first";
 import { OPENING_SOON, SOON_LINKS, SOON_SECTIONS } from "@/components/custom/landing/lms-opening-soon";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { RiBookOpenLine, RiCalendarScheduleLine, RiClipboardLine, RiBookShelfLine, RiTrophyLine, RiUserLine, RiGroupLine, RiWallet3Line } from "@remixicon/react";
@@ -206,6 +207,8 @@ export interface Subject {
    * (Ray, 2026-10-09: "cards for grade4-6 subjects dont have tutors").
    */
   tutors?: [string, string];
+  /** On its way inside a live phase: the card wears base_sdk's pill beside its name and names no duo. */
+  badge?: LandingNavBadge;
   /**
    * The one tutor of a subject taught solo (1.36.22): kids mode, Grades R
    * to 3, where one tutor takes every round (assistants roster
@@ -1606,6 +1609,8 @@ if (OPENING_SOON) {
   Object.assign(LMS_LANDING_CONFIG, SOON_SECTIONS);
   if (LMS_LANDING_CONFIG.footer) LMS_LANDING_CONFIG.footer.links = SOON_LINKS;
   LMS_SHOWN_APPS.length = 0;
+} else {
+  Object.assign(LMS_LANDING_CONFIG, mathsFirst(LMS_LANDING_CONFIG));
 }
 
 /** The label every sign-up call to action on the page uses. */

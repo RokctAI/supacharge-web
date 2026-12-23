@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.46.0
+
+* Mathematics in Grades 10 to 12 opens first (Ray, 2026-12-23: "Yes, Maths first"). "Opening soon" says so, and the full page
+  offers that alone when the doors open: the other subjects and grades wear "soon", only the Mathematics tutors stand on it, and
+  its questions say that the tutors are AI and that a parent says yes first (`lms-maths-first.ts`).
+* "My Profile" shows and saves a person's own details through the server's own calls; before, it stayed empty and said "saved"
+  for something that wasn't. The certificates tab and the "Bio" line are gone: nothing gives certificates, and nothing kept a bio.
+  Built by Claude Duet.
+
+## 1.45.0
+
+* A subject's reviews and discussions show only once the server opens them (`lms_class_talk`, off until somebody can report and
+  take away what is written). Sign-up asks for a parent's yes under 18, and the page follows what the server says of it.
+
 ## 1.44.3
 
 * While it says "Opening soon", nobody signs up by typing the address either: `/register` goes to the log-in page, which

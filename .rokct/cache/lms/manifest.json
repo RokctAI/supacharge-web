@@ -1,6 +1,6 @@
 {
   "name": "lms_sdk",
-  "version": "1.44.3",
+  "version": "1.46.0",
   "_comment_version_1_44_0": "1.44.0: landing copy reads in Afrikaans when the visitor picks AF (tx() phrase book in lms.json af.__phrases; needs base_sdk >= 1.66.0 for app/lib/i18n/phrases.ts). Afrikaans is machine-drafted and needs a fluent skim.",
   "_comment_version_1_43_1": "1.43.1: landing sections rise and fade in as they scroll into view (CSS scroll-driven, no JS, off under reduced motion; Ray 2026-11-20 motion pass). Nothing to install.",
   "_comment_version_1_42_3": "1.42.3: style only (motion pass, Ray 2026-11-14). milestone dots and floating nav animate named properties with ease-out and honour reduced motion. Nothing to install.",
@@ -47,6 +47,11 @@
       "from": "templates/app/admin/calendar/page.tsx",
       "to": "app/admin/calendar/page.tsx",
       "_comment": "Since 1.28.0 the living marketing calendar (Ray, 2026-09-11: \"i want it alive like schedule move as time pass\"): a server page that loads api.lms.marketing_calendar in the render (never in an effect) and draws where the school year is today, the next campaign window with its countdown, the upcoming windows with dates, countdown, theme and status badge, and the iCalendar feed to subscribe to. System Manager territory on the server; the host's LMS role gate answers first. The actions (app/actions/handson/all/lms/calendar/) and the service (app/services/all/lms/marketing-calendar.ts) ride the directory mappings above."
+    },
+    {
+      "from": "templates/app/(auth)/supacharge-register-provision.ts",
+      "to": "app/(auth)/supacharge-register-provision.ts",
+      "_comment": "Queue item 663: what becomes of a sign-up (a pupil through api.user.register_user with a date of birth, a parent through api.lms.partner_signup), registered with auth_sdk's provisioning registry by the integration below. Its words and fields are components/custom/supacharge-auth/supacharge-register.ts."
     },
     {
       "from": "templates/app/partner",
@@ -194,6 +199,10 @@
     {
       "from": "templates/components/custom/landing/lms-opening-soon.ts",
       "to": "components/custom/landing/lms-opening-soon.ts"
+    },
+    {
+      "from": "templates/components/custom/landing/lms-maths-first.ts",
+      "to": "components/custom/landing/lms-maths-first.ts"
     },
     {
       "from": "templates/components/custom/landing/lms-founders.ts",
@@ -374,6 +383,16 @@
   "devDependencies": {},
   "integrations": [
     {
+      "target": "components/custom/auth/register-registry.ts",
+      "placeholder": "// @rokct-sdk-register-start",
+      "replacement": "  { id: \"lms-register\", load: () => import(\"@/components/custom/supacharge-auth/supacharge-register\") },"
+    },
+    {
+      "target": "app/(auth)/register-provision.ts",
+      "placeholder": "// @rokct-sdk-register-provision-start",
+      "replacement": "  { id: \"lms-register-provision\", load: () => import(\"@/app/(auth)/supacharge-register-provision\") },"
+    },
+    {
       "target": "app/handson/sidebar-client.tsx",
       "placeholder": "// @rokct-sdk-nav-start",
       "replacement": "  { href: \"/handson/all/lms\", label: \"Learning\" },"
@@ -503,15 +522,12 @@
       "target": "components/custom/landing/page-sections.ts",
       "placeholder": "// @rokct-sdk-page-sections-start",
       "replacement": "  { id: \"lms-founder-section\", load: () => import(\"@/components/custom/lms-founder-section\") },"
-    },
-    {
-      "target": "components/custom/auth/register-registry.ts",
-      "placeholder": "// @rokct-sdk-register-start",
-      "replacement": "  { id: \"lms-register\", load: () => import(\"@/components/custom/supacharge-auth/supacharge-register\") },"
     }
   ],
   "requires": [
     "app/(auth)/actions.ts",
+    "app/(auth)/register-provision.ts",
+    "app/(auth)/register-provision-default.ts",
     "app/actions/base/landing.ts",
     "app/actions/base/legal.ts",
     "app/config/platform.ts",
@@ -523,6 +539,7 @@
     "app/services/base/platform-gateway.ts",
     "app/services/common/base.ts",
     "app/styles/rokct-marquee.css",
+    "components/custom/auth/register-registry.ts",
     "components/custom/branding.tsx",
     "components/custom/flip-card.tsx",
     "components/custom/footer-chrome.tsx",

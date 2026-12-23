@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.82.0
+
+* Email addresses on public pages are hidden from the programs that collect them for spam (Ray 2026-12-23: "Hide emails everywhere then so all sites have it hidden to bots", "add it as rule in SDK ecosystem"). `HiddenEmail` for one address, `EmailText` and `EmailHtml` for words and HTML that may hold some: the page and its scripts carry the two parts, the visitor's browser makes the address and the mail link. Nothing changes on a site until a page draws with them. `docs/hidden-email.md` says how. Built by Claude Duet.
+
+## 1.81.0
+
+* The map of which SDK a page belongs to knows "Your business" on usesticks.com (`/handson/business`, erp).
+
+## 1.80.0
+
+* `platformCall` always sends a POST; its `method` option is gone (agent queue item 512). The server refuses a GET at the gateway, so the three calls that chose one were refused each time. Needs auth_sdk and tender_sdk from the same day, which no longer pass it. Built by Claude Duet.
+
+## 1.79.0
+
+* The map of which SDK a page belongs to knows a business's own pages on usesticks.com: customers, quotes, invoices, products (erp) and tasks (productivity). `scripts/gen_sdk_routes.py` reads a site's own block of a manifest too. A plan without that SDK doesn't show the link.
+
+## 1.78.0
+
+* Somebody who guesses at passwords on a website is held up alone. `platformCall` takes `visitor: true`: the call goes straight to the server's container with the visitor's own address, which the front door saw, so signing in, signing up and codes are counted for each visitor and not for everybody on that website together. Works where `ROKCT_INNER_ORIGIN` and `ROKCT_INNER_HOSTS` are set; elsewhere nothing changes (agent queue item 697). Built by Claude Duet.
+
+## 1.77.1
+
+* The Back to top button speaks the visitor's language: "Top" reads "Bo" on an Afrikaans page, and so does its name for screen readers (found with queue item 396). Built by Claude Duet.
+
+## 1.77.0
+
+* `ShimmerMark` in `components/ui/loading-shapes.tsx`: the small shimmer for a pressed button, a row action or a corner that waits, in the colour of the text beside it (Ray 2026-12-22: "no spinners, shimmers only"). Built by Claude Duet.
+
+## 1.76.0
+
+* New loading shapes (`components/ui/loading-shapes.tsx`): table, cards, form, list and whole-page shimmers for pages and sections that load, and `Skeleton` shimmers (queue item 375).
+
+## 1.75.0
+
+* A home SDK can send /landing to its own page: new registry components/custom/landing/landing-redirect.ts (one line at `// @rokct-sdk-landing-redirect-start`, `{ id, to: "/" }`). With nothing registered /landing renders as before. First user: the CORTEX studio, whose /landing sold the hosting plans Ray dropped (Ray 2026-12-19: "you can remove it"). Built by Claude Duet.
+
+## 1.74.0
+
+* On the one Pulsar site, the admin and client menus leave out the links of SDKs the business's plan does not list, and the sidebar leaves out the merchant and delivery menus when that SDK is off (Ray 2026-12-19: "So in one site you will also hide buttons in nextjs?"). New components/custom/nav/sdk-access.ts holds which SDK owns each page (from every SDK's nextjs manifest, core scripts/gen_sdk_routes.py). The list comes from session.user.sdks (auth_sdk, Pulsar api.system.my_sdks); with no list, or "*", every link shows, and the server refuses off-plan calls anyway. Built by Claude Duet.
+
+## 1.73.1
+
+* `auth: false` is decided in the header auth slot's loader, so the pair is not in the server HTML either (1.73.0 hid it after mount, and rokct.ai's first paint still had Log in).
+
+## 1.73.0
+
+* A home SDK's header menu may say `auth: false` to draw no Log in / Sign up pair (Ray, 2026-12-08: rokct.ai is a corporate site). Absent or `true` keeps the pair, so other shells are unchanged.
+
 ## 1.72.0
 
 * The site credit's heart is red and breathes on every site (Ray, 2026-12-08). The colour and keyframes live in components/custom/landing/site-credit.ts; `:where()` keeps them at zero specificity so a footer's heartClassName still wins. Reduced motion keeps it still; site shots pause the loop on its resting frame.

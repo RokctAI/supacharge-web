@@ -1,35 +1,24 @@
 "use server";
 
 /**
- * Host-owned role gates. Named in lms_sdk's manifest `requires`
+ * Host-owned role gate. Named in lms_sdk's manifest `requires`
  * (`verifyLmsRole`, which every handson lms server action checks first).
  *
- * Mirrors RokctAI/rokctai_frontend's `app/lib/roles.ts` with two changes
- * forced by what this shell composes:
+ * It answers one question: is somebody signed in? The session comes from the
+ * host session seam `@/app/lib/session` (neutral on the bare shell, where the
+ * answer is therefore always no; auth_sdk overwrites it at compose time).
  *
- *   1. The session comes from the host session seam `@/app/lib/session`
- *      (neutral on the bare shell; auth_sdk overwrites it at compose time)
- *      instead of auth_sdk's `@/app/(auth)/auth`, which the bare shell does
- *      not have. On the bare shell every gate therefore answers false.
- *   2. Only the LMS gate is carried: rokctapp's HR / CRM / supply-chain /
- *      finance / lending / employee-separation gates have no consumer here.
- *
- * The gate asks one thing: is somebody signed in. Who may read or change
- * what is the server's answer, on every call, with the person's own
- * credentials. It used to read the person's `Has Role` rows first; the server
- * lets only its administrators read those, so every pupil and parent was
- * taken for a stranger and found each lessons page empty.
+ * Who may see or change what is the server's to decide, on every call the
+ * lessons pages make, and who may open lessons yet is lms_sdk's own layout
+ * (app/handson/all/lms/layout.tsx). This gate used to look the person's roles
+ * up with `frappe.client.get_list`, a call the server does not offer, so it
+ * said no to everybody and the lessons pages stayed empty for all.
  */
 import { getCurrentSession } from "@/app/lib/session";
 
-async function sessionEmail(): Promise<string | null> {
+export async function verifyLmsRole(): Promise<boolean> {
   const session = (await getCurrentSession()) as {
     user?: { email?: string | null } | null;
   } | null;
-  return session?.user?.email ?? null;
-}
-
-/** True when somebody is signed in; the server decides what they may do. */
-export async function verifyLmsRole(): Promise<boolean> {
-  return (await sessionEmail()) !== null;
+  return Boolean(session?.user?.email);
 }

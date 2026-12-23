@@ -23,7 +23,9 @@
 // there is one, else the deployment's configured backend. Nothing is
 // provisioned, nobody's administrator keys are involved, and the control
 // site is never the target: a registration with no tenant to register on
-// fails rather than creating an account at the control plane.
+// fails rather than creating an account at the control plane. A site of one
+// business (ROKCT_TENANT_LINK=single-tenant) has no control site: its one
+// configured address is that business, so people register there.
 
 import {
   PlatformGatewayError,
@@ -45,6 +47,32 @@ export const REGISTER_USER_CMD = "api.user.register_user";
 /** Frappe's duplicate-account answer, as register_user words it. */
 const USER_EXISTS_RE = /already (registered|exists)/i;
 
+/** The words for a site whose sign-up is switched off (its Website Settings). */
+const SIGN_UP_CLOSED = "Sign-up is not open yet.";
+
+/** The status an answer carries in its body: the platform answers 200 with `status_code` for most refusals. */
+export function replyStatus(reply: unknown): number {
+  const code = Number((reply as { status_code?: unknown } | null)?.status_code ?? 200);
+  return Number.isFinite(code) ? code : 200;
+}
+
+/** A refused register_user as the register page shows it, or null when the account was made. */
+export function registerRefusal(reply: unknown): RegisterOutcome | null {
+  if (!reply || typeof reply !== "object") return { status: "failed", error: "Could not create account." };
+  const { status, message } = reply as { status?: unknown; message?: unknown };
+  const said = typeof message === "string" ? message : "";
+  const code = replyStatus(reply);
+  if (code < 400 && status !== false) return null;
+  if (code === 409 || USER_EXISTS_RE.test(said)) return { status: "user_exists" };
+  if (code === 403) return { status: "failed", error: SIGN_UP_CLOSED };
+  return { status: "failed", error: said || "Could not create account." };
+}
+
+/** A site of one business: its configured address is that business and nothing else. */
+function oneBusinessSite(): boolean {
+  return (process.env.ROKCT_TENANT_LINK || "").trim().toLowerCase() === "single-tenant";
+}
+
 /**
  * The site a guest sign-up (and its email verification) talks to: the
  * tenant site the request named, else base_sdk's resolved backend - never
@@ -57,7 +85,7 @@ export async function resolveRegisterBaseUrl(
     normalizeSiteUrl(tenantSite) ??
     (await resolveTenantBaseUrl({ session: null }));
   if (!baseUrl) return { baseUrl: null, error: "No site to register on." };
-  const control = controlBaseUrl();
+  const control = oneBusinessSite() ? null : controlBaseUrl();
   if (control && sameSite(baseUrl, control)) {
     return { baseUrl: null, error: "Registration is not offered here." };
   }
@@ -75,6 +103,7 @@ const defaultProvisioner: RegisterProvisioner = {
     try {
       const result = await platformCall<{
         status?: boolean | string;
+        status_code?: number;
         message?: string;
       }>(
         REGISTER_USER_CMD,
@@ -92,13 +121,11 @@ const defaultProvisioner: RegisterProvisioner = {
           // the field ignores it.
           ...(submission.source ? { signup_source: JSON.stringify(submission.source) } : {}),
         },
-        { baseUrl, session: null, requireAuth: false, throwOnError: true },
+        { baseUrl, session: null, requireAuth: false, throwOnError: true, visitor: true },
       );
+      const refused = registerRefusal(result);
+      if (refused) return refused;
       const message = typeof result?.message === "string" ? result.message : "";
-      if (result && result.status === false) {
-        if (USER_EXISTS_RE.test(message)) return { status: "user_exists" };
-        return { status: "failed", error: message || "Could not create account." };
-      }
       return {
         status: "success",
         siteName: submission.tenantSite,
