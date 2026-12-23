@@ -8,7 +8,8 @@
  * role-gated menu (HR, finance, hosting, telephony...) with company
  * branding and an AI status pill. None of that has a consumer here, so this
  * copy keeps only the frame: a desktop sidebar, a mobile sheet, and the
- * entries SDKs inject at the sidebar's `@rokct-sdk-nav-start` marker.
+ * entries SDKs inject at the sidebar's `@rokct-sdk-nav-start` marker, with
+ * Log out at its foot.
  * Access is gated by auth_sdk's middleware (`/handson/:path*` needs a
  * session), not here.
  */
@@ -18,6 +19,7 @@ import { RiMenuLine } from "@remixicon/react";
 import { PLATFORM_NAME } from "@/app/config/platform";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { LogOut } from "./log-out";
 import { HandsOnSidebarClient } from "./sidebar-client";
 
 export default function HandsOnLayout({
@@ -41,6 +43,9 @@ export default function HandsOnLayout({
             <HandsOnSidebarClient items={[]} />
           </nav>
         </div>
+        <div className="border-t p-2 lg:p-4">
+          <LogOut />
+        </div>
       </aside>
 
       {/* Mobile header + sheet */}
@@ -57,6 +62,9 @@ export default function HandsOnLayout({
               <nav className="grid gap-6 text-lg font-medium">
                 <HandsOnSidebarClient items={[]} mobile />
               </nav>
+              <div className="mt-6 border-t pt-4">
+                <LogOut />
+              </div>
             </SheetContent>
           </Sheet>
           <span className="flex-1 font-semibold">{title}</span>
