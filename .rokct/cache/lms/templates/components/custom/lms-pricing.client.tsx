@@ -124,26 +124,29 @@ export function LmsPricing({
 
   /** One card stands in the middle; two or three share the row. */
   const cards = (shown: LandingPlan[]) => (
-    <div className="flex flex-col flex-wrap items-stretch justify-center gap-4 md:flex-row">
+    <div className="grid grid-cols-1 items-stretch justify-center gap-4 md:grid-cols-[repeat(auto-fit,22rem)]">
       {shown.map((plan, index) => {
         const baseName = cleanPlanName(plan.plan_name);
         const isFree = !!plan.is_free_plan || plan.cost === 0;
         const ticket = isOneOff(plan.billing_interval);
         const period = ticket ? labels.onceOff : isYearly(plan.billing_interval) ? labels.perYear : labels.perMonth;
+        // Straight in the grid: the flip card takes its height from its cell.
         return (
-          <div key={plan.name ?? plan.plan_name} className="w-full md:w-[22rem]">
-            <LmsPlanCard
-              plan={plan}
-              baseName={baseName}
-              price={isFree ? "Free" : formatPrice(plan.cost, plan.currency)}
-              period={isFree ? "" : period}
-              ctaLabel={buttonLabel(plan, baseName)}
-              href={LANDING_CONFIG.planSignupUrl(plan.plan_name)}
-              highlighted={!ticket && shown.length > 1 && index === Math.floor(shown.length / 2)}
-              ticket={ticket}
-            />
-          </div>
+          <LmsPlanCard
+            key={plan.name ?? plan.plan_name}
+            plan={plan}
+            baseName={baseName}
+            price={isFree ? "Free" : formatPrice(plan.cost, plan.currency)}
+            period={isFree ? "" : period}
+            ctaLabel={buttonLabel(plan, baseName)}
+            href={LANDING_CONFIG.planSignupUrl(plan.plan_name)}
+            highlighted={!ticket && shown.length > 1 && index === Math.floor(shown.length / 2)}
+            ticket={ticket}
+          />
         );
+      })}
+    </div>
+  );
       })}
     </div>
   );
