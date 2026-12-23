@@ -42,7 +42,7 @@ class PlanPage(unittest.TestCase):
 
     def test_everybody_signed_in_finds_it_first(self):
         links = read("actions", "handson", "all", "lms", "user", "actions.ts")
-        self.assertIn('if (role === "user") return [plan];', links)
+        self.assertIn('runs_school ? [payments, plan] : [plan];', links)
         self.assertIn('<Link href="/handson/all/lms/plan">', read("handson", "all", "lms", "children", "page.tsx"))  # a parent's home
         self.assertRegex(links, r"const links: LmsNavLink\[\] = \[\s+plan,")
 
@@ -65,7 +65,7 @@ class PlanPage(unittest.TestCase):
         for key in re.findall(r'^  (\w+): "', page, re.M):
             self.assertIn('"%s":' % key, server)
         self.assertIn("disabled={busy || !reason}", page)
-        self.assertIn('OWNER_NAV_ROLES = [...INSTRUCTOR_NAV_ROLES, "Business Admin"]', links)
+        self.assertIn("links.push(payments, {", links)
         for page in ("plan/plans.tsx", "children/page.tsx", "children/linked-learners.tsx"):
             self.assertNotIn("giveBack", read("handson", "all", "lms", *page.split("/")))
 

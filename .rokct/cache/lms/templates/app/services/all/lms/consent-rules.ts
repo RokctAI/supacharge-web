@@ -27,6 +27,8 @@ export interface PartnerStatus {
   learning?: string;
   /** The parent or guardian who had said yes unlinked the pupil since. */
   parent_left?: boolean;
+  /** The owner or staff of the school; the sign-in calls an owner a plain "user". */
+  runs_school?: boolean;
 }
 
 export type LearnerState =

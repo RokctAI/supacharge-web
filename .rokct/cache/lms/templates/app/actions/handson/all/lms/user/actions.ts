@@ -19,6 +19,7 @@
 import { UserService } from "@/app/services/all/lms/user";
 import { getCurrentSession } from "@/app/(auth)/actions";
 import { getPlatformSession } from "@/app/services/base/session";
+import { ConsentService } from "@/app/services/all/lms/consent";
 import { verifyLmsRole } from "@/app/lib/roles";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -70,9 +71,6 @@ export async function updateProfileAction(
 /** Roles that see the Instructor link: the instructor page's reads are System Manager on the server. */
 const INSTRUCTOR_NAV_ROLES = ["System Manager", "Administrator"];
 
-/** Who runs the school: the server's own list for the payments (lms/pulsar/lib/people.py STAFF). */
-const OWNER_NAV_ROLES = [...INSTRUCTOR_NAV_ROLES, "Business Admin"];
-
 export interface LmsNavLink {
   href: string;
   label: string;
@@ -92,7 +90,12 @@ export async function fetchLmsNavLinks(): Promise<LmsNavLink[]> {
     label: "Your plan",
     description: "The next payment, and cancelling",
   };
-  if (role === "user") return [plan];
+  const payments: LmsNavLink = {
+    href: "/handson/all/lms/payments",
+    label: "Payments",
+    description: "Who paid, and giving a payment back when it was our fault",
+  };
+  if (role === "user") return (await ConsentService.partner())?.runs_school ? [payments, plan] : [plan];
   const links: LmsNavLink[] = [
     plan,
     {
@@ -101,15 +104,8 @@ export async function fetchLmsNavLinks(): Promise<LmsNavLink[]> {
       description: "Grades R-3 child profiles on your account",
     },
   ];
-  if (OWNER_NAV_ROLES.includes(role)) {
-    links.push({
-      href: "/handson/all/lms/payments",
-      label: "Payments",
-      description: "Who paid, and giving a payment back when it was our fault",
-    });
-  }
   if (INSTRUCTOR_NAV_ROLES.includes(role)) {
-    links.push({
+    links.push(payments, {
       href: "/handson/all/lms/instructor",
       label: "Instructor",
       description: "Your courses, cohorts, live classes and homework",
