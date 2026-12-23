@@ -6,7 +6,9 @@
   carrying on. The price and the page say it before anybody pays: cancel any time, a month already paid isn't refunded. No refund
   is offered on purpose (Ray, 2026-12-23: "Yes, like Netflix").
 * A pupil under 18 whose parent unlinked them reads why everything is closed, that nothing is lost, and how to ask again.
-* The pages around a parent's yes read in Afrikaans. Built by Claude Duet.
+* The pages around a parent's yes read in Afrikaans.
+* The "Scroll to top" arrow hides again at the top of a page. It stood on every page all the time, over whatever lay under it.
+  Built by Claude Duet.
 
 ## 1.46.0
 
