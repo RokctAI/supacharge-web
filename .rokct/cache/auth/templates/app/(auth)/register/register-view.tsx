@@ -26,11 +26,11 @@
 
 import {
   Suspense,
+  useCallback,
   useEffect,
   useRef,
   useState,
   type ComponentType,
-  type FormEvent,
 } from "react";
 import Link from "next/link";
 import { useActionState } from "react";
@@ -38,27 +38,24 @@ import { useRouter } from "next/navigation";
 
 import {
   register,
-  resendRegistrationCode,
-  verifyRegistrationEmail,
   type ActionState,
 } from "@/app/(auth)/actions";
 import { withReturnPath } from "@/app/(auth)/return-to";
 import { AuthForm } from "@/components/custom/auth-form";
 import {
   loadRegisterConfig,
-  type RegisterCopy,
   type RegisterField,
   type RegisterStep,
   type RegisterStepProps,
+  type ResolvedRegisterCopy,
 } from "@/components/custom/auth/register-registry";
 import { SiteShell, SiteShellLogo } from "@/components/custom/site-shell";
 import { SubmitButton } from "@/components/custom/submit-button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { VerifyEmailStep } from "@/components/custom/verify-email-step";
 
 import t from "@/app/lib/i18n";
 export interface RegisterViewProps {
-  copy: Required<RegisterCopy>;
+  copy: ResolvedRegisterCopy;
   /** The config's fields without their option loaders (a server component cannot pass functions). */
   fields: RegisterField[];
   /** Whether the config declares post-account steps; they are loaded here when reached. */
@@ -154,95 +151,6 @@ function StepRunner({
   );
 }
 
-/**
- * The email code step: the site emailed a 6-digit code on sign-up and will
- * not sign the account in until it is entered (api.user.login answers 403
- * "Account not verified"). Checks the code, signs in, then hands back.
- */
-function VerifyEmailStep({
-  email,
-  password,
-  siteName,
-  message,
-  onVerified,
-}: {
-  email: string;
-  password: string;
-  siteName: string | null;
-  message?: string;
-  onVerified: () => void;
-}) {
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    const result = await verifyRegistrationEmail({ email, password, code, siteName });
-    setBusy(false);
-    if (result.status === "success") onVerified();
-    else setError(result.error ?? "Could not verify the code.");
-  };
-
-  const resend = async () => {
-    setBusy(true);
-    setError(null);
-    setNotice(null);
-    const result = await resendRegistrationCode({ email, siteName });
-    setBusy(false);
-    if (result.status === "success") setNotice("A new code is on its way.");
-    else setError(result.error ?? "Could not send a new code.");
-  };
-
-  return (
-    <form
-      onSubmit={submit}
-      className="bg-card border border-border backdrop-blur-sm rounded-2xl shadow-xl p-8 space-y-4"
-    >
-      <p className="text-sm text-muted-foreground text-center">
-        {message ?? `We emailed a verification code to ${email}.`} Enter it
-        below to finish creating your account.
-      </p>
-      <div className="grid gap-2">
-        <Label htmlFor="verification_code">{t("auth.verification_code")}</Label>
-        <Input
-          id="verification_code"
-          name="verification_code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          placeholder="123456"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          required
-        />
-      </div>
-      <button
-        type="submit"
-        disabled={busy || !code.trim()}
-        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2.5 rounded-lg shadow-md disabled:opacity-60"
-      >
-        {t("auth.verify_email")}
-      </button>
-      {error && <p className="text-red-500 text-sm text-center">{error}</p>}
-      {notice && <p className="text-muted-foreground text-sm text-center">{notice}</p>}
-      <div className="text-center text-sm">
-        <button
-          type="button"
-          onClick={resend}
-          disabled={busy}
-          className="font-semibold text-primary hover:text-primary/80 disabled:opacity-60"
-        >
-          {t("auth.resend_code")}
-        </button>
-      </div>
-    </form>
-  );
-}
-
 function RegisterViewInner({ copy, fields, hasSteps, prefilled, next = null }: RegisterViewProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -269,7 +177,13 @@ function RegisterViewInner({ copy, fields, hasSteps, prefilled, next = null }: R
     };
   }, [hasSteps]);
 
-  const finish = () => (next ? router.replace(next) : router.refresh());
+  const finish = useCallback(() => (next ? router.replace(next) : router.refresh()), [next, router]);
+
+  // Signed in at once (no emailed code) and nothing left to ask here: go on.
+  const signedIn = state?.status === "success" && state.signedIn === true;
+  useEffect(() => {
+    if (signedIn && !hasSteps) finish();
+  }, [signedIn, hasSteps, finish]);
 
   const handleSubmit = (formData: FormData) => {
     setEmail(((formData.get("email") as string) ?? "").trim());
@@ -349,6 +263,15 @@ function RegisterViewInner({ copy, fields, hasSteps, prefilled, next = null }: R
                   <SubmitButton className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2.5 rounded-lg shadow-md transition-all duration-200 ease-in-out transform hover:scale-[1.02]">
                     {copy.cta}
                   </SubmitButton>
+                  {copy.terms && (
+                    <p className="text-xs text-muted-foreground text-center">
+                      {copy.terms.text}{" "}
+                      <Link href={copy.terms.href} target="_blank" className="underline hover:text-foreground">
+                        {copy.terms.label}
+                      </Link>
+                      .
+                    </p>
+                  )}
                   {(state?.status === "failed" || state?.status === "invalid_data") && (
                     <p className="text-red-500 text-sm text-center">
                       {state.error || "Something went wrong."}

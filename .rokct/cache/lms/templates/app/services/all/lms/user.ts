@@ -49,29 +49,6 @@ export class UserService extends BaseService {
   }
 
   /**
-   * True when the signed-in user holds any of `roles` (a Has Role read
-   * on their own user). Drives which LMS links the dashboard shows; the
-   * pages behind them still enforce their own rules on the server.
-   */
-  static async hasAnyRole(roles: string[]): Promise<boolean> {
-    try {
-      const session = await getCurrentSession();
-      const email = (session?.user as { email?: string | null } | undefined)
-        ?.email;
-      if (!email) return false;
-      const rows = await this.getList("Has Role", {
-        filters: { parent: email, role: ["in", roles] },
-        fields: ["role"],
-        limit_page_length: 1,
-      });
-      return Array.isArray(rows) && rows.length > 0;
-    } catch (error) {
-      console.error("UserService.hasAnyRole error:", error);
-      return false;
-    }
-  }
-
-  /**
    * Get user streak info.
    */
   static async getStreakInfo(): Promise<UserStreak | null> {

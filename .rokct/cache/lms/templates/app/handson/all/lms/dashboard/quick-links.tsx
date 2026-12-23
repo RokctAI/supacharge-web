@@ -26,10 +26,10 @@ export function QuickLinks({ links }: { links: LmsNavLink[] }) {
         <Link
           key={link.href}
           href={link.href}
-          className="rounded-lg border px-4 py-3 hover:bg-gray-50"
+          className="rounded-lg border px-4 py-3 hover:bg-muted"
         >
-          <span className="block font-medium text-gray-900">{link.label}</span>
-          <span className="block text-sm text-gray-500">
+          <span className="block font-medium text-foreground">{link.label}</span>
+          <span className="block text-sm text-muted-foreground">
             {link.description}
           </span>
         </Link>

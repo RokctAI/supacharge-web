@@ -64,11 +64,23 @@ export interface RegisterCopy {
   signInPrompt?: string;
   /** The sign-in link's label. */
   signInLabel?: string;
+  /**
+   * The line under the submit button that says what signing up agrees to, as
+   * the Dart register page has it ("By creating an account you agree to the
+   * Terms"). None by default: a home SDK that sends an acceptance with the
+   * sign-up says so here.
+   */
+  terms?: { text: string; label: string; href: string };
 }
+
+/** The copy with every word filled; only the terms line may be left out. */
+export type ResolvedRegisterCopy = Required<Omit<RegisterCopy, "terms">> & Pick<RegisterCopy, "terms">;
 
 export interface RegisterFieldOption {
   value: string;
   label: string;
+  /** One line under the label; shown by `cards`. */
+  description?: string;
 }
 
 /**
@@ -88,8 +100,10 @@ export interface RegisterField {
     | "tel"
     | "url"
     | "number"
+    | "date"
     | "select"
     | "checkbox"
+    | "cards"
     | "hidden";
   placeholder?: string;
   required?: boolean;
@@ -99,12 +113,21 @@ export interface RegisterField {
   autoComplete?: string;
   /** One line under the control. */
   hint?: string;
+  /** With `date`: no day after today can be picked (a birth date). */
+  pastOnly?: boolean;
   /** The choices of a `select`, when known up front. */
   options?: RegisterFieldOption[];
   /** The choices of a `select`, fetched after mount (a catalogue the home SDK reads from its backend). */
   loadOptions?: () => Promise<RegisterFieldOption[]>;
   /** How many of the form's two columns the control spans; 1 by default. */
   span?: 1 | 2;
+  /**
+   * Leave this field out (not drawn, not required, not sent) while another
+   * field holds a value - e.g. no company name when `profile_type` is
+   * "life". Only a `cards` field can be the other field: it is the one
+   * control whose value the form follows as it changes.
+   */
+  hiddenWhen?: { field: string; equals: string };
 }
 
 /** What a post-account step's component receives. */
@@ -191,7 +214,7 @@ export const APP_ROLE_FIELD: RegisterField = {
   fromQuery: "role",
 };
 
-export const DEFAULT_REGISTER_CONFIG: Readonly<Required<Pick<RegisterConfig, "enabled" | "fields" | "steps">> & { copy: Required<RegisterCopy> }> = {
+export const DEFAULT_REGISTER_CONFIG: Readonly<Required<Pick<RegisterConfig, "enabled" | "fields" | "steps">> & { copy: ResolvedRegisterCopy }> = {
   enabled: true,
   copy: {
     title: "Create account",
@@ -207,7 +230,7 @@ export const DEFAULT_REGISTER_CONFIG: Readonly<Required<Pick<RegisterConfig, "en
 /** A config with every optional part filled from the default. */
 export interface ResolvedRegisterConfig {
   enabled: boolean;
-  copy: Required<RegisterCopy>;
+  copy: ResolvedRegisterCopy;
   fields: RegisterField[];
   steps: RegisterStep[];
 }

@@ -172,14 +172,8 @@ function marketCode(): string {
  * menu (the panel's columns first, then the flat links) is reading down
  * the page.
  *
- * `testimonials` is deliberately absent. The section no longer shows
- * [[TOKEN]] copy - since 1.8.0 its five quotes read as finished, and since
- * 1.10.0 they run in the shared auto-scrolling marquee - but all five are
- * still PLACEHOLDER stand-ins, not real customers (LMS_LANDING_PLACEHOLDERS
- * says so and asks for all five to be replaced). The header is the most
- * prominent thing on the page and points at sections whose words are
- * real; the row stays a floating-nav stop in the meantime. Add the id here
- * when the quotes are.
+ * `testimonials` is deliberately absent: the section is off the page until
+ * there are real quotes (LMS_LANDING_PLACEHOLDERS). Add the id here then.
  */
 // The first request after the module loads already knows which files the
 // latest release carries (1.39.0). Server-only; a browser fetches nothing.

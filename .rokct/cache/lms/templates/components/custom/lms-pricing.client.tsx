@@ -163,17 +163,12 @@ export function LmsPricing({
           {displayedPlans.map((plan, index) => {
             const baseName = cleanPlanName(plan.plan_name);
             const isFree = !!plan.is_free_plan || plan.cost === 0;
-            const perSeat = !!plan.is_per_seat_plan;
             const yearly = isYearly(plan.billing_interval);
             const period = isOneOff(plan.billing_interval)
               ? labels.onceOff
               : yearly
-                ? perSeat
-                  ? labels.perUserYear
-                  : labels.perYear
-                : perSeat
-                  ? labels.perUserMonth
-                  : labels.perMonth;
+                ? labels.perYear
+                : labels.perMonth;
             // The app badges the middle family (the second of two); never a lone plan.
             const highlighted =
               displayedPlans.length > 1 && index === Math.floor(displayedPlans.length / 2);
