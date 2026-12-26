@@ -34,7 +34,7 @@
       "commit": "84239592b42eee12909c55e5bdf735a54943a00f",
       "version": "1.72.0",
       "install_py_sha256": "b6c434a1c05611d29f1018f68b9423383f7ecfbf9cc1efe74825ba6c4df98fff",
-      "content_sha256": "1d6ba51d014dc1230d839a40424452c51f983cd1ed89f31a952a06e664e3af45"
+      "content_sha256": "a8667c239ad631784b5ff2d14483ac55beeefe0517a0b311137de888da093f1c"
     },
     {
       "name": "auth_sdk",

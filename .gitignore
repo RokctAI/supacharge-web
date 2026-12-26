@@ -496,8 +496,13 @@ components/ui/tooltip.tsx
 /public/team/tutors/CAPS/tutor_018/appearance/renders/avatar_168.webp
 /public/team/tutors/CAPS/tutor_018/appearance/renders/avatar_512.webp
 /public/team/tutors/CAPS/tutor_018/appearance/renders/card_1080x1440.webp
+/scripts/site-shots-fetch.mjs
 /types/next-auth.d.ts
 # @rokct-composed-end
 
 # Written by scripts/compose.sh on every compose (SDK copy registry).
 app/lib/i18n/sdk-registry.ts
+
+# This site's own pictures, fetched by scripts/site-shots-fetch.mjs on every build.
+/public/site-shots/
+/public/site-shots.new/
