@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.2
+
+* A shell's own legal page (`data/legal/<slug>.md`) is drawn with its headings,
+  lists, bold words and links, as `data/about.md` is. Before, a visitor read the
+  marks themselves ("## 1. ...", "**...**"). What a backend publishes stays the
+  text it is. Supacharge's terms and privacy policy are the first to use it.
+* A mail link may be written `[hello at example.com](mailto:hello at example.com)`:
+  people see and tap the address, and it stands nowhere in one piece.
+
+## 1.8.1
+
+* An email address in a legal text or on the about page is hidden from the
+  programs that collect them for spam (Ray 2026-12-23: "Hide emails everywhere
+  then so all sites have it hidden to bots"). People see and tap it as before.
+  Floor base_sdk >= 1.82.0.
+* A local-data site builds with today's base_sdk again: the footer no longer
+  names a version, which base took out of its footer row.
+
 ## 1.8.0
 
 * feat(i18n): the company, legal and local-data site pages draw their words
