@@ -101,6 +101,7 @@ import type {
   Subject,
 } from "@/components/custom/landing/lms-landing-config";
 
+import { MenuLabel } from "@/components/custom/menu-label";
 import t from "@/app/lib/i18n";
 import { tx } from "@/app/lib/i18n/phrases";
 /**
@@ -145,9 +146,12 @@ function SubjectCard({ subject }: { subject: Subject }) {
   return (
     <div className="flex flex-col gap-4 sc-card p-6 transition-colors hover:border-[var(--sc-primary)]">
       <div className="flex flex-col gap-1">
-        <h3 className="text-2xl font-black tracking-tight text-[var(--sc-ink)]">
-          {tx(subject.name)}
-        </h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-2xl font-black tracking-tight text-[var(--sc-ink)]">
+            {tx(subject.name)}
+          </h3>
+          {subject.badge ? <MenuLabel badge={subject.badge} /> : null}
+        </div>
         {subject.grades ? (
           <span className="text-sm font-medium text-[var(--sc-ink-2)]">{tx(subject.grades)}</span>
         ) : null}

@@ -25,6 +25,7 @@ so the two things that must never silently break are: every install source
 exists, and every registry carries exactly ONE marker pair. Stdlib only.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -70,10 +71,10 @@ BRAND_ICON_INSTALL = ("templates/app/brand-icon/route.tsx", "app/brand-icon/rout
 KERNEL = os.path.join(SDK_ROOT, "src", "services")
 KERNEL_TENANT_HOSTS = os.path.join(KERNEL, "tenant-hosts.ts")
 KERNEL_TENANT_HOST_CONTROL = os.path.join(KERNEL, "tenant-host-control.ts")
+STORED_TIME_TESTS = os.path.join(HERE, "stored-time.test.mts")
 TENANT_HOST_CONTROL_TESTS = os.path.join(HERE, "tenant-host-control.test.mts")
 # base_sdk 1.30.0: platformCall's one retry on the tenant's other origin.
 KERNEL_PLATFORM_GATEWAY = os.path.join(KERNEL, "platform-gateway.ts")
-PLATFORM_GATEWAY_TESTS = os.path.join(HERE, "platform-gateway.test.mts")
 SITE_METADATA_LIB = os.path.join(SDK_ROOT, "templates", "app", "lib", "site-metadata.ts")
 SITE_METADATA_ICONS_TESTS = os.path.join(HERE, "site-metadata-icons.test.mts")
 HEADER_MENU_REGISTRY = os.path.join(LANDING, "header-menu.ts")
@@ -174,6 +175,14 @@ LANDING_CONTENT = os.path.join(SDK_ROOT, "templates", "components", "custom", "l
 SITE_CREDIT = os.path.join(SDK_ROOT, "templates", "components", "custom", "site-credit.tsx")
 SITE_CREDIT_RULES = os.path.join(LANDING, "site-credit.ts")
 SITE_CREDIT_TESTS = os.path.join(HERE, "site-credit.test.mts")
+# base_sdk 1.82.0: no public page carries an email address in one piece (Ray, 2026-12-23).
+HIDDEN_EMAIL_RULES = os.path.join(LANDING, "hidden-email.ts")
+HIDDEN_EMAIL_TESTS = os.path.join(HERE, "hidden-email.test.mts")
+HIDDEN_EMAIL_INSTALLS = {
+    "templates/components/custom/hidden-email.client.tsx": "components/custom/hidden-email.client.tsx",
+    "templates/components/custom/email-text.tsx": "components/custom/email-text.tsx",
+    "templates/components/custom/landing/hidden-email.ts": "components/custom/landing/hidden-email.ts",
+}
 # base_sdk 1.55.0: site shots - every site serves its own pictures of its
 # first screen at /site-shots/, read from its repo's site-shots branch.
 SITE_SHOTS_RULES = os.path.join(LANDING, "site-shots.ts")
@@ -182,6 +191,8 @@ SITE_SHOTS_TESTS = os.path.join(HERE, "site-shots.test.mts")
 SITE_SHOTS_INSTALLS = {
     "templates/components/custom/landing/site-shots.ts": "components/custom/landing/site-shots.ts",
     "templates/app/site-shots": "app/site-shots",
+    # 1.83.0: the same files fetched while the site is built.
+    "templates/scripts/site-shots-fetch.mjs": "scripts/site-shots-fetch.mjs",
 }
 # base_sdk 1.58.0: the shared flip card, lms_sdk's LmsFlipCard moved here.
 FLIP_CARD = os.path.join(SDK_ROOT, "templates", "components", "custom", "flip-card.tsx")
@@ -337,6 +348,7 @@ declare module "react" {
 }
 declare module "server-only" {}
 declare module "@/app/config/platform" { export const PLATFORM_NAME: string; }
+declare module "@/app/lib/i18n/phrases" { export function tx<T>(value: T): T; }
 declare module "next-themes" {
   import type { ReactNode } from "react";
   export type Attribute = `data-${string}` | "class";
@@ -564,6 +576,20 @@ class TestManifest(unittest.TestCase):
         for name in ("resolveTenantSiteForRequest", "TENANT_SITE_HEADER", "requestHost", "isPublicHost"):
             self.assertIn(f"  {name},", index, f"index.ts does not export {name}")
 
+    def test_stored_times_are_read_on_the_servers_clock_wherever_the_reader_is(self):
+        """app/lib/stored-time.ts under node, on a computer in each of these time zones."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(os.path.join(HERE, "..", "templates", "app", "lib", "stored-time.ts"), tmp)
+            shutil.copy(STORED_TIME_TESTS, tmp)
+            for zone in ("UTC", "Africa/Johannesburg", "America/New_York", "Europe/London"):
+                run = subprocess.run(
+                    ["node", "--experimental-strip-types", "--no-warnings", "--test",
+                     os.path.join(tmp, "stored-time.test.mts")],
+                    capture_output=True, text=True, timeout=120, cwd=tmp, env=dict(os.environ, TZ=zone),
+                )
+                self.assertEqual(run.returncode, 0, zone + run.stdout + run.stderr)
+                self.assertRegex(run.stdout, re.compile(r"^# pass 5$", re.M), zone + run.stdout)
+
     def test_tenant_host_control_behaviour_under_node(self):
         # Executed for real: the kernel's services are staged into a temp
         # dir with their relative imports given the `.ts` node's loader
@@ -613,10 +639,11 @@ class TestManifest(unittest.TestCase):
                     )
                 with open(os.path.join(tmp, fname), "w", encoding="utf-8") as f:
                     f.write(staged)
-            shutil.copy(PLATFORM_GATEWAY_TESTS, os.path.join(tmp, "platform-gateway.test.mts"))
+            for name in ("platform-gateway.test.mts", "visitor-call.test.mts"):
+                shutil.copy(os.path.join(HERE, name), os.path.join(tmp, name))
             run = subprocess.run(
                 [node, "--experimental-strip-types", "--no-warnings", "--test",
-                 os.path.join(tmp, "platform-gateway.test.mts")],
+                 os.path.join(tmp, "platform-gateway.test.mts"), os.path.join(tmp, "visitor-call.test.mts")],
                 capture_output=True, text=True, timeout=120,
             )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -1061,7 +1088,8 @@ class TestManifest(unittest.TestCase):
         self.assertTrue(slot.lstrip().startswith("/*"))
         self.assertIn('"use client";', slot)
         self.assertIn("HEADER_AUTH.length === 0\n    ? NoHeaderAuth\n    : dynamic<HeaderAuthProps>(", slot)
-        self.assertIn("loadHeaderAuth().then((Pair) => ({ default: Pair ?? NoHeaderAuth }))", slot)
+        self.assertIn("Promise.all([loadHeaderAuth(), loadHeaderMenu()]).then(([Pair, menu]) => ({", slot)
+        self.assertIn("default: menu?.auth === false ? NoHeaderAuth : (Pair ?? NoHeaderAuth),", slot)
         installs = {e["to"]: e["from"] for e in load_manifest()["installs"]}
         self.assertEqual(installs["components/custom/header-auth-slot.tsx"],
                          "templates/components/custom/header-auth-slot.tsx")
@@ -1842,6 +1870,8 @@ class TestRegistryMarkers(unittest.TestCase):
         # side only (app/site-shots/[file]/route.ts). It is the shell's own
         # repo, not a placeholder asset, and no browser ever loads from it.
         "raw.githubusercontent.com",
+        # 1.65.0: where the maker's name in the site credit links (Ray 2026-11-21), a link and no asset.
+        "cortexagency.co",
     }
 
     def test_no_base_default_references_a_third_party_cdn(self):
@@ -3482,8 +3512,8 @@ class TestRegistryMarkers(unittest.TestCase):
             "window.scrollTo({ top: 0, behavior: scrollBehaviour(reducedMotion) });",
             "event.currentTarget.blur();",
             '      type="button"',
-            "      aria-label={label}",
-            "      title={label}",
+            "      aria-label={name}",
+            "      title={name}",
             "      aria-hidden={!visible}",
             "      tabIndex={visible ? 0 : -1}",
             '      data-back-to-top={visible ? "shown" : "hidden"}',
@@ -3615,6 +3645,15 @@ class TestRegistryMarkers(unittest.TestCase):
                        "safe-area-inset-right", "ri-arrow-up-line"):
             self.assertIn(needle, doc, needle)
 
+    def test_back_to_top_speaks_the_visitors_language(self):
+        """1.77.1: "Top" stayed English on an Afrikaans page (queue item 396)."""
+        button = read(BACK_TO_TOP)
+        self.assertIn("tx(visibleLabel(config, site.siteName))", button)
+        self.assertIn("tx(label)", button)
+        with open(os.path.join(SDK_ROOT, "templates/app/lib/i18n/sdk/base.json"), encoding="utf-8") as f:
+            book = json.load(f)["af"]["__phrases"]
+        self.assertEqual((book["Top"], book["Back to top"]), ("Bo", "Terug na bo"))
+
     def test_back_to_top_is_configured_per_site(self):
         """1.56.0 (Ray, 2026-10-31: the button is customisable per site -
         colour, position, icon, on/off - and must not look the same on every
@@ -3671,7 +3710,7 @@ class TestRegistryMarkers(unittest.TestCase):
             "bg-transparent border-0",
             "motion-safe:[transition-duration:var(--back-to-top-duration,200ms)]",
             "var(--back-to-top-radius, ${defaultRadius(config.shape)})",
-            "      aria-label={label}",
+            "      aria-label={name}",
         ):
             self.assertIn(needle, button, needle)
         code = LINE_COMMENT_RE.sub("", BLOCK_COMMENT_RE.sub("", button))
@@ -3756,10 +3795,12 @@ declare module "react" {
         with tempfile.TemporaryDirectory() as tmp:
             button = read(BACK_TO_TOP).replace(
                 'from "@/components/custom/landing/back-to-top"', 'from "./back-to-top"'
-            )
+            ).replace('from "@/app/lib/i18n/phrases"', 'from "./phrases"')
             self.assertNotIn('from "@/', button, "the component imports something the stage does not cover")
             with open(os.path.join(tmp, "back-to-top.tsx"), "w", encoding="utf-8") as f:
                 f.write(button)
+            with open(os.path.join(tmp, "phrases.d.ts"), "w", encoding="utf-8") as f:
+                f.write("export declare function tx<T>(value: T): T;\n")
             shutil.copy(BACK_TO_TOP_RULES, os.path.join(tmp, "back-to-top.ts"))
             with open(os.path.join(tmp, "stubs.d.ts"), "w", encoding="utf-8") as f:
                 f.write(stubs)
@@ -3974,6 +4015,43 @@ class TestFlipCard(unittest.TestCase):
         self.assertNotIn("--sc-", code, "no shell's tokens in base")
 
 
+class TestSdkAccess(unittest.TestCase):
+    """1.74.0: on the one Pulsar site the menus leave out the links of SDKs the business's plan does not list
+    (Ray, 2026-12-19: "So in one site you will also hide buttons in nextjs?")."""
+
+    RULES = os.path.join(SDK_ROOT, "templates", "components", "custom", "nav", "sdk-access.ts")
+    TESTS = os.path.join(HERE, "sdk-access.test.mts")
+
+    def test_installed_and_used_by_the_menus(self):
+        with open(os.path.join(SDK_ROOT, "manifest.json"), encoding="utf-8") as f:
+            installs = {i["from"]: i["to"] for i in json.load(f)["installs"]}
+        self.assertEqual(installs.get("templates/components/custom/nav/sdk-access.ts"),
+                         "components/custom/nav/sdk-access.ts")
+        nav = os.path.join(SDK_ROOT, "templates", "components", "custom", "nav")
+        for name in ("admin-nav.tsx", "client-nav.tsx"):
+            self.assertIn("visibleNav(", read(os.path.join(nav, name)), name)
+        sidebar = read(os.path.join(SDK_ROOT, "templates", "components", "custom", "app-sidebar.tsx"))
+        self.assertIn('sdkAllowed(sdks, "merchants") && <MerchantNav />', sidebar)
+        self.assertIn('sdkAllowed(sdks, "delivery") && <DeliveryNav />', sidebar)
+
+    def test_rules_under_node(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to execute sdk-access.ts")
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = read(self.RULES)
+            self.assertNotIn('from "@/', staged, "sdk-access.ts imports nothing")
+            with open(os.path.join(tmp, "sdk-access.ts"), "w", encoding="utf-8") as f:
+                f.write(staged)
+            shutil.copy(self.TESTS, os.path.join(tmp, "sdk-access.test.mts"))
+            run = subprocess.run(
+                [node, "--experimental-strip-types", "--no-warnings", "--test",
+                 os.path.join(tmp, "sdk-access.test.mts")],
+                capture_output=True, text=True, timeout=120, cwd=tmp,
+            )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)
+
+
 class TestSiteCredit(unittest.TestCase):
     """1.54.0: every site's footer reads `© <year> <site name> · Built with
     ♥ by ROKCT` (Ray, 2026-10-31), the site's own name - never the legal
@@ -4071,6 +4149,36 @@ class TestSiteCredit(unittest.TestCase):
         self.assertGreaterEqual(int(passed.group(1)), 12)
 
 
+class TestHiddenEmail(unittest.TestCase):
+    """1.82.0: no public page carries an email address in one piece (Ray, 2026-12-23: "Hide emails
+    everywhere then so all sites have it hidden to bots")."""
+
+    def test_installed_and_made_whole_only_in_the_browser(self):
+        installs = {e["from"]: e["to"] for e in json.loads(read(MANIFEST))["installs"]}
+        for src, dst in HIDDEN_EMAIL_INSTALLS.items():
+            self.assertEqual(installs.get(src), dst, src)
+            self.assertTrue(read(os.path.join(SDK_ROOT, src)).lstrip().startswith("/*"), "licence header first")
+        client = read(os.path.join(SDK_ROOT, "templates", "components", "custom", "hidden-email.client.tsx"))
+        # The server's snapshot is empty, so the address is never in the HTML a site sends.
+        self.assertIn('useSyncExternalStore(never, () => wholeEmail({ name, site }), () => "")', client)
+        words = read(os.path.join(SDK_ROOT, "templates", "components", "custom", "email-text.tsx"))
+        self.assertNotIn('"use client"', words, "the words stay on the server")
+
+    def test_hidden_email_rules_under_node(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to execute hidden-email.ts")
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(HIDDEN_EMAIL_RULES, os.path.join(tmp, "hidden-email.ts"))
+            shutil.copy(HIDDEN_EMAIL_TESTS, os.path.join(tmp, "hidden-email.test.mts"))
+            run = subprocess.run(
+                [node, "--experimental-strip-types", "--no-warnings", "--test",
+                 os.path.join(tmp, "hidden-email.test.mts")],
+                capture_output=True, text=True, timeout=120, cwd=tmp,
+            )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)
+
+
 class TestSiteShots(unittest.TestCase):
     """1.55.0: every site serves its own pictures of its first screen at
     /site-shots/, read from the shell repo's site-shots branch, checked, and
@@ -4130,5 +4238,138 @@ class TestSiteShots(unittest.TestCase):
         self.assertGreaterEqual(int(passed.group(1)), 10)
 
 
+class TestSiteShotsFetch(unittest.TestCase):
+    """1.83.0: a shell's npm prebuild fetches the same pictures as plain
+    files. Run for real against a made-up repo on disk."""
+
+    FILES = {"desktop": (1200, 833), "option": (800, 500), "phone": (560, 1149)}
+    COMMIT = "a" * 40
+
+    def setUp(self):
+        if not shutil.which("node") or not shutil.which("git"):
+            self.skipTest("node or git not on PATH")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.origin = os.path.join(tmp.name, "origin")
+        self.host = os.path.join(tmp.name, "host")
+        for src, to in ((SITE_SHOTS_RULES, "components/custom/landing/site-shots.ts"),
+                        (os.path.join(SDK_ROOT, "templates", "scripts", "site-shots-fetch.mjs"), "scripts/site-shots-fetch.mjs")):
+            os.makedirs(os.path.dirname(os.path.join(self.host, to)), exist_ok=True)
+            shutil.copy(src, os.path.join(self.host, to))
+        self.out = os.path.join(self.host, "public", "site-shots")
+
+    @staticmethod
+    def webp(width, height):
+        bits = (width - 1) | ((height - 1) << 14)
+        return (b"RIFF" + (56).to_bytes(4, "little") + b"WEBPVP8L" + (44).to_bytes(4, "little") + b"\x2f"
+                + bits.to_bytes(4, "little") + bytes(39))
+
+    def repo(self, name, branch="site-shots", spoil=None):
+        root = os.path.join(self.origin, "Acme", name)
+        shots = os.path.join(root, "shots", self.COMMIT)
+        os.makedirs(shots)
+        files = {}
+        for kind, (width, height) in self.FILES.items():
+            for theme in ("light", "dark"):
+                file, data = f"{kind}-{theme}.webp", self.webp(width, height)
+                files[file] = {"width": width, "height": height, "bytes": len(data),
+                               "sha256": hashlib.sha256(data).hexdigest()}
+                with open(os.path.join(shots, file), "wb") as out:
+                    out.write(data + (b"!" if file == spoil else b""))
+        manifest = {"schema": 1, "repo": f"Acme/{name}", "commit": self.COMMIT,
+                    "taken_at": "2026-12-26T00:00:00Z", "dir": f"shots/{self.COMMIT}", "files": files}
+        with open(os.path.join(root, "manifest.json"), "w") as out:
+            json.dump(manifest, out, indent=2)
+        git = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@t.invalid", "-c", "commit.gpgsign=false"]
+        for args in (["init", "-q", "-b", branch], ["add", "-A"], ["commit", "-qm", "shots"]):
+            subprocess.run(git + args, check=True, capture_output=True)
+        return manifest
+
+    def fetch(self, *repo):
+        env = {**os.environ, "SITE_SHOTS_GIT_ORIGIN": f"file://{self.origin}", "SITE_SHOTS_RETRY_MS": "1"}
+        return subprocess.run(["node", "--experimental-strip-types", "scripts/site-shots-fetch.mjs", *repo],
+                              cwd=self.host, env=env, capture_output=True, text=True, timeout=120)
+
+    def test_the_seven_files(self):
+        manifest = self.repo("shop")
+        run = self.fetch("Acme/shop")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([*manifest["files"], "manifest.json"]))
+        for file, entry in manifest["files"].items():
+            with open(os.path.join(self.out, file), "rb") as got:
+                self.assertEqual(hashlib.sha256(got.read()).hexdigest(), entry["sha256"], file)
+        self.assertEqual(json.loads(read(os.path.join(self.out, "manifest.json"))), manifest)
+
+    def test_a_spoiled_picture_stops_the_build_and_keeps_the_old_files(self):
+        self.repo("shop")
+        self.assertEqual(self.fetch("Acme/shop").returncode, 0)
+        self.repo("spoiled", spoil="phone-dark.webp")
+        run = self.fetch("Acme/spoiled")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("phone-dark.webp", run.stderr)
+        self.assertEqual(len(os.listdir(self.out)), 7)
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), ["site-shots"])
+
+    def test_no_branch_yet_is_no_fault(self):
+        self.repo("young", branch="main")
+        run = self.fetch("Acme/young")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_an_unreadable_repo_or_no_name_stops_the_build(self):
+        for repo in (["Acme/gone"], []):
+            run = self.fetch(*repo)
+            self.assertEqual(run.returncode, 1, repo)
+            self.assertFalse(os.path.exists(self.out))
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLandingRedirect(unittest.TestCase):
+    """1.75.0: a home SDK may send /landing to its own page (Ray, 2026-12-19, on cortexagency.co/landing: "you can
+    remove it")."""
+
+    FILE = os.path.join(SDK_ROOT, "templates", "components", "custom", "landing", "landing-redirect.ts")
+
+    def test_installed_with_its_marker(self):
+        with open(MANIFEST, encoding="utf-8") as f:
+            installs = {i["from"]: i["to"] for i in json.load(f)["installs"]}
+        self.assertEqual(installs.get("templates/components/custom/landing/landing-redirect.ts"),
+                         "components/custom/landing/landing-redirect.ts")
+        src = read(self.FILE)
+        self.assertIn("// @rokct-sdk-landing-redirect-start", src)
+        self.assertIn("// @rokct-sdk-landing-redirect-end", src)
+        self.assertNotIn('from "@/', src, "the registry imports nothing")
+
+    def test_the_page_redirects_before_reading_anything(self):
+        page = read(os.path.join(SDK_ROOT, "templates", "app", "landing", "page.tsx"))
+        body = page.split("export default async function LandingPage()", 1)[1]
+        self.assertLess(body.index("landingRedirect()"), body.index("getPlatformSession()"))
+        self.assertIn("if (away) redirect(away);", body)
+
+    def test_rule_under_node(self):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to execute landing-redirect.ts")
+        test = (
+            'import { test } from "node:test";\n'
+            'import assert from "node:assert/strict";\n'
+            'import { landingRedirect, LANDING_REDIRECTS } from "./landing-redirect.ts";\n'
+            'test("nothing registered renders the landing", () => {\n'
+            '  assert.deepEqual(LANDING_REDIRECTS, []);\n'
+            '  assert.equal(landingRedirect(), null);\n'
+            '});\n'
+            'test("the first entry wins, and only a path on this site", () => {\n'
+            '  assert.equal(landingRedirect([{ id: "a", to: "/" }, { id: "b", to: "/x" }]), "/");\n'
+            '  assert.equal(landingRedirect([{ id: "a", to: "https://elsewhere.example" }]), null);\n'
+            '  assert.equal(landingRedirect([{ id: "a", to: "//elsewhere.example" }]), null);\n'
+            '});\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(self.FILE, os.path.join(tmp, "landing-redirect.ts"))
+            with open(os.path.join(tmp, "t.test.mts"), "w", encoding="utf-8") as f:
+                f.write(test)
+            run = subprocess.run([node, "--experimental-strip-types", "--no-warnings", "--test",
+                                  os.path.join(tmp, "t.test.mts")], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)

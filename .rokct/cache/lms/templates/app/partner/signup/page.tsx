@@ -127,7 +127,7 @@ export default function PartnerSignupPage() {
               {tx("Create your partner account")}
             </h2>
             <p className="ps-card-sub">
-              {tx("Takes a minute. You can change how you help at any time.")}
+              {tx("Takes a minute.")}
             </p>
             <PartnerSignupForm />
           </section>

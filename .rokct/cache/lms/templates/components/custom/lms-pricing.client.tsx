@@ -26,26 +26,14 @@
 // LMS_LANDING_CONFIG.pricing. Prices show in the row's own currency (the
 // learner catalog is priced in ZAR). Each plan is the app's
 // plan card as a flip card (landing/lms-plan-card.tsx): price front, the
-// row's feature list and the Choose action on the back; the middle plan
-// carries the "Most popular" badge, as the app's plan deck does.
+// row's feature list and the Choose action on the back.
 //
-// Below 640px the plan cards are one swipeable row (`sc-row`,
-// landing/lms-theme.css). Stacked, they are the tallest thing on the
-// page - a plan card is a price, a feature list and an action - and a row
-// of plan cards on a phone is how the app's own plan deck reads. Side by
-// side comparison is what the grid is for from 640px up, which is where
-// there is width to compare in. The flip survives the row because nothing
-// here drags: the scroll is the browser's own, so a tap is still a tap
-// (the deck in lms-tutors-section.tsx has to suppress its cards mid-drag
-// precisely because its JS owns the gesture).
-//
-// Three periods, exactly as the Flutter plan sheet reads them
-// (plans_sheet.dart / lesson_plans.dart): monthly, yearly, and a ONE-OFF
-// that is neither. The monthly/yearly switch only ever moves between the
-// two recurring terms; a one-off plan (the R449 Holiday Programme) is not a
-// term of anything, so it stands in both positions and is quoted "once off"
-// rather than being mislabelled "/month" by the term it happens to sit next
-// to.
+// One plan, by the month or the year, and TICKETS: what is bought once
+// (a holiday, a single lesson) is never called a plan (Ray, 2026-12-23).
+// The switch moves between the two terms of the plan; the tickets stand
+// under it, always on a phone's screen and never behind a swipe. The server
+// sends a ticket only while somebody can really buy it, so with none there
+// is no word about tickets either.
 
 import React, { useMemo, useState } from "react";
 
@@ -106,19 +94,17 @@ export function LmsPricing({
     [plans],
   );
 
-  const displayedPlans = useMemo(
-    () =>
-      plans
-        .filter((plan) =>
-          // A one-off is not a term, so the switch never hides it; only the
-          // recurring rows answer to it.
-          !hasYearly ||
-          isOneOff(plan.billing_interval) ||
-          isYearly(plan.billing_interval) === isAnnual,
-        )
-        .sort((a, b) => (a.cost || 0) - (b.cost || 0)),
-    [plans, hasYearly, isAnnual],
-  );
+  const [displayedPlans, tickets] = useMemo(() => {
+    const byCost = [...plans].sort((a, b) => (a.cost || 0) - (b.cost || 0));
+    return [
+      byCost.filter(
+        (plan) =>
+          !isOneOff(plan.billing_interval) &&
+          (!hasYearly || isYearly(plan.billing_interval) === isAnnual),
+      ),
+      byCost.filter((plan) => isOneOff(plan.billing_interval)),
+    ];
+  }, [plans, hasYearly, isAnnual]);
 
   // The same test as showsPricing() in ./lms-pricing.tsx, the pure rule
   // `meta.renders` asks there so the host drops the section and its nav
@@ -130,9 +116,37 @@ export function LmsPricing({
   const buttonLabel = (plan: LandingPlan, baseName: string) =>
     plan.is_free_plan || plan.cost === 0
       ? labels.joinFree
-      : plan.trial_period_days && plan.trial_period_days > 0
-        ? labels.daysFree(plan.trial_period_days)
-        : labels.select(baseName);
+      : isOneOff(plan.billing_interval)
+        ? labels.buyTicket
+        : plan.trial_period_days && plan.trial_period_days > 0
+          ? labels.daysFree(plan.trial_period_days)
+          : labels.select(baseName);
+
+  /** One card stands in the middle; two or three share the row. */
+  const cards = (shown: LandingPlan[]) => (
+    <div className="grid grid-cols-1 items-stretch justify-center gap-4 md:grid-cols-[repeat(auto-fit,22rem)]">
+      {shown.map((plan, index) => {
+        const baseName = cleanPlanName(plan.plan_name);
+        const isFree = !!plan.is_free_plan || plan.cost === 0;
+        const ticket = isOneOff(plan.billing_interval);
+        const period = ticket ? labels.onceOff : isYearly(plan.billing_interval) ? labels.perYear : labels.perMonth;
+        // Straight in the grid: the flip card takes its height from its cell.
+        return (
+          <LmsPlanCard
+            key={plan.name ?? plan.plan_name}
+            plan={plan}
+            baseName={baseName}
+            price={isFree ? "Free" : formatPrice(plan.cost, plan.currency)}
+            period={isFree ? "" : period}
+            ctaLabel={buttonLabel(plan, baseName)}
+            href={LANDING_CONFIG.planSignupUrl(plan.plan_name)}
+            highlighted={!ticket && shown.length > 1 && index === Math.floor(shown.length / 2)}
+            ticket={ticket}
+          />
+        );
+      })}
+    </div>
+  );
 
   return (
     <section id={id} className="w-full bg-[var(--sc-surface)] py-16 md:py-24">
@@ -159,36 +173,17 @@ export function LmsPricing({
           )}
         </div>
 
-        <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch sc-row">
-          {displayedPlans.map((plan, index) => {
-            const baseName = cleanPlanName(plan.plan_name);
-            const isFree = !!plan.is_free_plan || plan.cost === 0;
-            const yearly = isYearly(plan.billing_interval);
-            const period = isOneOff(plan.billing_interval)
-              ? labels.onceOff
-              : yearly
-                ? labels.perYear
-                : labels.perMonth;
-            // The app badges the middle family (the second of two); never a lone plan.
-            const highlighted =
-              displayedPlans.length > 1 && index === Math.floor(displayedPlans.length / 2);
-
-            return (
-              <LmsPlanCard
-                key={plan.name ?? plan.plan_name}
-                plan={plan}
-                baseName={baseName}
-                price={isFree ? "Free" : formatPrice(plan.cost, plan.currency)}
-                period={isFree ? "" : period}
-                ctaLabel={buttonLabel(plan, baseName)}
-                href={LANDING_CONFIG.planSignupUrl(plan.plan_name)}
-                highlighted={highlighted}
-              />
-            );
-          })}
-        </div>
+        {cards(displayedPlans)}
 
         <p className="text-center text-sm text-[var(--sc-ink-2)]">{tx(config.partnerNote)}</p>
+
+        {tickets.length > 0 && (
+          <div className="flex flex-col items-center gap-3 text-center" data-tickets>
+            <h3 className="text-[24px] md:text-[32px] font-extrabold tracking-tight text-[var(--sc-ink)]">{tx(labels.tickets)}</h3>
+            <p className="max-w-2xl text-[var(--sc-ink-2)]">{tx(labels.ticketsBlurb)}</p>
+            <div className="mt-4 w-full">{cards(tickets)}</div>
+          </div>
+        )}
       </div>
     </section>
   );

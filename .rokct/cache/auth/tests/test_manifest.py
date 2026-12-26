@@ -57,6 +57,7 @@ STAGED = {
     "brand-heading.ts": os.path.join(AUTH_GROUP, "login", "brand-heading.ts"),
     "return-to.ts": os.path.join(AUTH_GROUP, "return-to.ts"),
     "signup-source.ts": os.path.join(AUTH_GROUP, "signup-source.ts"),
+    "two-factor.ts": os.path.join(AUTH_GROUP, "two-factor.ts"),
 }
 NODE_SUITES = [
     "tenant-host.test.mts",
@@ -65,6 +66,7 @@ NODE_SUITES = [
     "login-heading.test.mts",
     "return-to.test.mts",
     "signup-source.test.mts",
+    "two-factor.test.mts",
 ]
 
 # Words no fixture, copy or comment of this SDK's new files may carry.
@@ -83,6 +85,13 @@ NEW_FILES = [
     os.path.join(TEMPLATES, "components", "custom", "auth", "header-auth-buttons.tsx"),
     os.path.join(TEMPLATES, "components", "custom", "auth-form.tsx"),
     os.path.join(TEMPLATES, "middleware.ts"),
+    os.path.join(AUTH_GROUP, "two-factor.ts"),
+    os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"),
+    os.path.join(AUTH_GROUP, "password-reset.ts"),
+    os.path.join(AUTH_GROUP, "forgot-password", "page.tsx"),
+    os.path.join(AUTH_GROUP, "forgot-password", "forgot-password-view.tsx"),
+    os.path.join(AUTH_GROUP, "forgot-password", "use-password-reset.ts"),
+    os.path.join(TEMPLATES, "components", "custom", "verify-email-step.tsx"),
     os.path.join(SDK_ROOT, "README.md"),
 ]
 
@@ -226,7 +235,8 @@ class TestRegisterMovedOut(unittest.TestCase):
             self.assertNotIn(gone, src, f"auth-form.tsx still carries {gone}")
         for kept in ('name="first_name"', 'name="last_name"', 'name="email"', 'name="password"'):
             self.assertIn(kept, src)
-        self.assertIn("extraFields.map((field) => (", src)
+        self.assertIn("extraFields.filter(", src)
+        self.assertIn("shown.map((field) => (", src)
 
     def test_register_page_redirects_when_not_offered(self):
         page = read(os.path.join(AUTH_GROUP, "register", "page.tsx"))
@@ -310,6 +320,18 @@ class TestTenantHostSwitch(unittest.TestCase):
         # The portal login signs in against the named site and nowhere else.
         auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
         self.assertIn("`https://${siteName}`", auth)
+
+    def test_the_session_carries_the_business_sdk_list(self):
+        """auth_sdk 1.19.0 (Ray, 2026-12-19: "So in one site you will also hide
+        buttons in nextjs?"): a tenant sign-in reads Pulsar api.system.my_sdks
+        and keeps it on the session for base_sdk's menus; no answer leaves it
+        unset."""
+        auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
+        self.assertIn('platformCall<any>("api.system.my_sdks", undefined, {', auth)
+        self.assertIn("sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);", auth)
+        self.assertIn("token.sdks = (user as any).sdks;", auth)
+        self.assertIn("(session.user as any).sdks = token.sdks;", auth)
+        self.assertIn("if (sdks !== undefined) token.sdks = sdks;", auth)
 
     def test_portal_login_footer_is_the_site_credit(self):
         """auth_sdk 1.10.2 (Ray, 2026-10-31: "all site will be copyright
@@ -424,18 +446,148 @@ class TestTenantHostSwitch(unittest.TestCase):
         self.assertGreaterEqual(int(passed.group(1)), 20)
 
 
-class TestGatewayBypassesAreMarked(unittest.TestCase):
-    # Ray's rule: every client call goes through rokct.platform.api; a raw
-    # /api/method/ fetch is allowed only when there is no other way, and
-    # then says why on the line above it.
-    def test_every_raw_method_fetch_says_why(self):
-        lines = read(os.path.join(AUTH_GROUP, "auth.ts")).splitlines()
-        hits = [i for i, line in enumerate(lines) if "fetch(" in line and "/api/method/" in line]
-        self.assertTrue(hits, "expected the native /api/method/login bypass")
-        for i in hits:
-            with self.subTest(line=i + 1):
-                self.assertIn("// bypasses gateway:", lines[i - 1])
-                self.assertIn("sid", lines[i - 1])
+class TestTwoFactorSignIn(unittest.TestCase):
+    """Queue item 253: the web sign-in answers the platform's two-factor code
+    (core pulsar/two_factor_login.py), as auth_sdk's Dart sheet does (Users
+    #200), so the hub's web panel can sign in at the platform address."""
+
+    def test_the_code_step_is_installed_and_used_by_both_sign_ins(self):
+        by_from = {e["from"]: e["to"] for e in load_manifest()["installs"]}
+        self.assertEqual(by_from.get("templates/components/custom/two-factor-step.tsx"),
+                         "components/custom/two-factor-step.tsx")
+        for view in (os.path.join(AUTH_GROUP, "login", "login-view.tsx"),
+                     os.path.join(TEMPLATES, "components", "custom", "paas-login.tsx")):
+            with self.subTest(view=os.path.basename(view)):
+                src = read(view)
+                self.assertIn('from "@/components/custom/two-factor-step"', src)
+                self.assertRegex(src, r'state\??\.status === "two_factor"')
+                self.assertIn("<TwoFactorStep", src)
+
+    def test_the_step_reuses_the_platform_two_factor(self):
+        helper = read(os.path.join(AUTH_GROUP, "two-factor.ts"))
+        self.assertIn('"api.user.verify_login_otp"', helper)
+        self.assertNotIn("\nimport ", helper)  # staged flat by the node suite
+        step = read(os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"))
+        self.assertIn('autoComplete="one-time-code"', step)
+        self.assertIn("verifyTwoFactorCode", step)
+
+    def test_every_word_of_the_step_is_in_both_languages(self):
+        step = read(os.path.join(TEMPLATES, "components", "custom", "two-factor-step.tsx"))
+        keys = set(re.findall(r't\("auth\.(two_factor_[a-z_]+)"\)', step))
+        self.assertGreaterEqual(len(keys), 10)
+        words = json.loads(read(os.path.join(TEMPLATES, "app", "lib", "i18n", "sdk", "auth.json")))
+        for lang in ("en", "af"):
+            with self.subTest(lang=lang):
+                self.assertEqual(keys - set(words[lang]["auth"]), set())
+
+    def test_the_sign_in_with_a_code_under_node(self):
+        """auth.ts and actions.ts themselves, with their packages stubbed
+        (tests/two-factor-stubs/): today's sign-in unchanged, the challenge,
+        a right, a wrong and a spent code, and the same site for the code."""
+        self.run_staged("two-factor-sign-in.test.mts", 10)
+
+    def test_one_sign_in_page_under_node(self):
+        """tenant-link-one-site.ts under the same auth.ts: a business signs in
+        at its own address, the platform's people with a code, and a password
+        never goes to an address that is not ours."""
+        self.run_staged("one-site-sign-in.test.mts", 11)
+
+    def test_pages_by_address_under_node(self):
+        """auth.config.ts: what opens for whom when the address is typed."""
+        self.run_staged("signed-in-pages.test.mts", 7)
+
+    def test_a_site_names_its_own_page_after_the_sign_in(self):
+        self.run_staged("home-page.test.mts", 2)
+
+    def test_signing_up_under_node(self):
+        """actions.ts with the real provisioner: who may sign up where, a used
+        email, a closed sign-up, and a half-done sign-up finished at the login."""
+        self.run_staged("signing-up.test.mts", 10, real_register=True)
+
+    def test_every_sign_in_page_answers_an_unconfirmed_email(self):
+        view = read(os.path.join(AUTH_GROUP, "login", "login-view.tsx"))
+        self.assertIn('formData.set("email_code_step", "1")', view)
+        self.assertIn("<VerifyEmailStep", view)
+        self.assertIn("<VerifyEmailStep", read(os.path.join(AUTH_GROUP, "register", "register-view.tsx")))
+
+    def run_staged(self, suite, at_least, real_register=False):
+        node = shutil.which("node")
+        self.assertIsNotNone(node, "node (22.6+) is needed to run the sign-in")
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("auth.ts", "auth.config.ts", "account-email.ts", "actions.ts", "two-factor.ts", "return-to.ts", "password-reset.ts",
+                         "tenant-link-one-site.ts", "tenant-link-single.ts", "platform-staff.ts", "register-provision.ts",
+                         "register-provision-default.ts", "register-link.ts", "signup-source.ts"):
+                shutil.copy(os.path.join(AUTH_GROUP, name), os.path.join(tmp, name))
+            shutil.copy(os.path.join(HERE, suite), os.path.join(tmp, suite))
+            shutil.copytree(os.path.join(HERE, "two-factor-stubs"), os.path.join(tmp, "two-factor-stubs"))
+            run = subprocess.run(
+                [node, "--experimental-strip-types", "--no-warnings",
+                 "--import", "./two-factor-stubs/register.mjs", "--test", suite],
+                capture_output=True, text=True, timeout=120, cwd=tmp,
+                env=dict(os.environ, **({"REAL_REGISTER": "1"} if real_register else {})),
+            )
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)
+        passed = re.search(r"^# pass (\d+)$", run.stdout, re.M)
+        self.assertIsNotNone(passed, run.stdout)
+        self.assertGreaterEqual(int(passed.group(1)), at_least)
+
+
+class TestEveryCallRidesTheGateway(unittest.TestCase):
+    # Ray's rule: every client call goes through rokct.platform.api. Nothing in
+    # the sign-in needs a raw /api/method/ fetch, and the gateway takes POST
+    # only (agent queue item 512).
+    def test_no_raw_method_fetch_and_no_get(self):
+        for folder, _, names in os.walk(os.path.join(HERE, "..", "templates")):
+            for name in names:
+                if not name.endswith((".ts", ".tsx")):
+                    continue
+                text = read(os.path.join(folder, name))
+                with self.subTest(file=name):
+                    self.assertNotRegex(text, r"fetch\([^)]*/api/method/")
+                    self.assertNotRegex(text, r"""method:\s*["']GET["']""")
+
+
+class TestForgotPassword(unittest.TestCase):
+    """Queue item 446: the link leads to a working reset."""
+
+    def test_the_link_leads_to_the_steps(self):
+        self.assertIn('href={withReturnPath("/forgot-password", next)}',
+                      read(os.path.join(AUTH_GROUP, "login", "login-view.tsx")))
+        self.assertIn("<ForgotPasswordView next={safeReturnPath(params[RETURN_TO_PARAM])} />",
+                      read(os.path.join(AUTH_GROUP, "forgot-password", "page.tsx")))
+        self.assertNotIn("placeholder_page", read(os.path.join(TEMPLATES, "app", "lib", "i18n", "sdk", "auth.json")))
+
+    def test_every_word_is_in_both_languages(self):
+        view = read(os.path.join(AUTH_GROUP, "forgot-password", "forgot-password-view.tsx"))
+        keys = set(re.findall(r't\("auth\.([a-z_]+)"\)', view))
+        words = json.loads(read(os.path.join(TEMPLATES, "app", "lib", "i18n", "sdk", "auth.json")))
+        for lang in ("en", "af"):
+            with self.subTest(lang=lang):
+                have = set(words[lang]["auth"])
+                self.assertEqual(keys - have, set())
+                self.assertEqual({k for k in have if k.startswith("reset_")} - keys, set(), "words nobody shows")
+
+    def test_loading_shimmers(self):
+        view = read(os.path.join(AUTH_GROUP, "forgot-password", "forgot-password-view.tsx"))
+        self.assertIn("<ShimmerMark />", view)
+        self.assertNotIn("animate-spin", view)
+
+    def test_the_calls_under_node(self):
+        TestTwoFactorSignIn.run_staged(self, "password-reset.test.mts", 8)
+
+
+class TestCountedByVisitor(unittest.TestCase):
+    def test_every_call_a_stranger_can_make_goes_with_their_own_address(self):
+        """Without it one guesser holds up everybody who signs in on the website (agent queue item 697)."""
+        for name, calls in (("auth.ts", 1), ("tenant-link-one-site.ts", 1), ("register-provision-default.ts", 1),
+                            ("password-reset.ts", 1),
+                            ("actions.ts", 2)):
+            src = read(os.path.join(AUTH_GROUP, name))
+            self.assertEqual(src.count("visitor: true"), calls, name)
+            for call in re.findall(r"platformCall(?:<.*?>)?\(.*?\n\s*\);", src, re.S):
+                if "requireAuth: false" in call and "Authorization" not in call:
+                    self.assertIn("visitor: true", call, name)
 
 
 if __name__ == "__main__":

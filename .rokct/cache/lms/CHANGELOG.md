@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.47.0
+
+* One plan, by the month or the year; what is bought once is a ticket (Ray, 2026-12-23: "Unless others can be called something other
+  than plan like ticket"). The tickets stand under the plan, no longer behind a swipe and never as "Most popular", and only while
+  the server sells them.
+* "Your plan" (`/handson/all/lms/plan`), first link on the lessons page for a pupil and a parent: the next payment, cancelling and
+  carrying on. The price and the page say it before anybody pays: cancel any time, a month already paid isn't refunded. No refund
+  is offered on purpose (Ray, 2026-12-23: "Yes, like Netflix").
+* A pupil under 18 whose parent unlinked them reads why everything is closed, that nothing is lost, and how to ask again.
+* The pages around a parent's yes read in Afrikaans.
+* The "Scroll to top" arrow hides again at the top of a page. It stood on every page all the time, over whatever lay under it.
+* The front page and the sponsors' page say only what is built: one alert (a skipped session), the questions before a skip without a
+  pass mark, the emailed six numbers, no Practice or knowledge bites until they hold questions. Built by Claude Duet.
+
+## 1.46.0
+
+* Mathematics in Grades 10 to 12 opens first (Ray, 2026-12-23: "Yes, Maths first"). "Opening soon" says so, and the full page
+  offers that alone when the doors open: the other subjects and grades wear "soon", only the Mathematics tutors stand on it, and
+  its questions say that the tutors are AI and that a parent says yes first (`lms-maths-first.ts`).
+* "My Profile" shows and saves a person's own details through the server's own calls; before, it stayed empty and said "saved"
+  for something that wasn't. The certificates tab and the "Bio" line are gone: nothing gives certificates, and nothing kept a bio.
+  Built by Claude Duet.
+
+## 1.45.0
+
+* A subject's reviews and discussions show only once the server opens them (`lms_class_talk`, off until somebody can report and
+  take away what is written). Sign-up asks for a parent's yes under 18, and the page follows what the server says of it.
+
+## 1.44.5
+
+* A partner who signs up on the website is counted by their own address, not by the website's for everybody together
+  (agent queue item 708). Built by Claude Duet.
+
+## 1.44.4
+
+* When a child was linked reads on the reader's own clock, not two hours early. Uses base_sdk 1.84.0's `storedMoment`, so base goes first (queue item 550). Built by Claude Duet.
+
 ## 1.44.3
 
 * While it says "Opening soon", nobody signs up by typing the address either: `/register` goes to the log-in page, which

@@ -29,12 +29,16 @@ export interface UserProfile {
   occupation?: string;
 }
 
-export interface LMSCertificate {
-  name: string;
-  course: string;
-  course_title: string;
-  issue_date: string;
-  certificate_url?: string;
+/** What a person can change of themselves on "My Profile". */
+export interface OwnDetailsInput {
+  first_name: string;
+  last_name: string;
+  location: string;
+}
+
+export interface OwnDetails extends OwnDetailsInput {
+  email: string;
+  picture?: string;
 }
 
 export interface UserStreak {

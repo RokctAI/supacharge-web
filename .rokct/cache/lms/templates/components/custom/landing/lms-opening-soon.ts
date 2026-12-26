@@ -95,7 +95,7 @@ export const SOON_SECTIONS: Partial<LmsLandingConfig> = {
       {
         name: "FET Phase",
         grades: "Grades 10 to 12",
-        text: "Six subjects, each on its own weekday evening. Mathematics and Mathematical Literacy share an evening, since no student takes both.",
+        text: "Mathematics opens first and the other five follow, each on its own weekday evening. Mathematics and Mathematical Literacy share an evening, since no student takes both.",
         subjects: [
           { name: "Mathematics" },
           { name: "Physical Sciences" },
@@ -133,7 +133,7 @@ export const SOON_SECTIONS: Partial<LmsLandingConfig> = {
       {
         question: "Which subjects and grades?",
         answer:
-          "We start with Grades 10 to 12: Mathematics, Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy.",
+          "We start with Mathematics in Grades 10 to 12. Physical Sciences, Accounting, Economics, Geography and Mathematical Literacy follow.",
       },
       {
         question: "Are the tutors real people?",
