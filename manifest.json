@@ -1,45 +1,45 @@
 {
   "schema": 1,
   "repo": "RokctAI/supacharge-web",
-  "commit": "7327c615d6565dba950f703c765da58ee17342df",
-  "taken_at": "2026-11-09T21:51:32Z",
-  "dir": "shots/7327c615d6565dba950f703c765da58ee17342df",
+  "commit": "596d4420adca4665c2a8f3ffec17b3046498bdc5",
+  "taken_at": "2026-12-26T12:00:23Z",
+  "dir": "shots/596d4420adca4665c2a8f3ffec17b3046498bdc5",
   "files": {
     "desktop-light.webp": {
       "width": 1200,
       "height": 833,
-      "bytes": 42408,
-      "sha256": "54c1ef87bce4fbb06df4ed708293a55d9df12b3926177d0f88cf329463e50915"
+      "bytes": 38160,
+      "sha256": "0a2f93edcf66d26ee6f315467ff244a423a2b6b5a8adfeeedbc548dbd651f7db"
     },
     "desktop-dark.webp": {
       "width": 1200,
       "height": 833,
-      "bytes": 42042,
-      "sha256": "8766fa9c499d6d3ea761fdd41373fa62609b87ee017346c960e0bb8791dbbec9"
+      "bytes": 37334,
+      "sha256": "817bc026b9fface6d1ff891a259f66a858dbb6a5f623de5590e32e98c0562ff3"
     },
     "option-light.webp": {
       "width": 800,
       "height": 500,
-      "bytes": 21234,
-      "sha256": "c58dff629b1bbef960ca771880bb1a8eb9eb94472635c9020b3cae89383aeafc"
+      "bytes": 22942,
+      "sha256": "aa9ed2c4e7c776a487f5bd5a9255e3e525f9031f8c86ed99e7cfa5b5513ba8ef"
     },
     "option-dark.webp": {
       "width": 800,
       "height": 500,
-      "bytes": 21170,
-      "sha256": "215d9031dbc70c2d5e48819296dd7583705801ef035011caded646887a066c6a"
+      "bytes": 22734,
+      "sha256": "b1e9a5e19967239f1bede4b1fa08f130fa55b135074b49ae9428caec0e624944"
     },
     "phone-light.webp": {
       "width": 560,
       "height": 1149,
-      "bytes": 43892,
-      "sha256": "924838318866561e23c56f85ee3ccaa1ddc190e7f0c88e0754e33ed028b5afa1"
+      "bytes": 36394,
+      "sha256": "04dcbe7bd79760e2c5f6f2a4c750e7c942b06b29d694db7308544ec1e4c08689"
     },
     "phone-dark.webp": {
       "width": 560,
       "height": 1149,
-      "bytes": 42802,
-      "sha256": "458be0b2197148503cbc02816371599ad4b2b5675161645ec80952ef0fc4450a"
+      "bytes": 35936,
+      "sha256": "f47903ef9b7a0b050c336fa300428c26a936a5f45d8728e3565a2bd909db59d1"
     }
   }
 }
