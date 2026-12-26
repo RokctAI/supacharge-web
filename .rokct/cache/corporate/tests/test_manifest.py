@@ -154,7 +154,6 @@ class TestCorporateNextjs(unittest.TestCase):
     def test_identity_and_version(self):
         self.assertEqual(self.manifest["name"], "corporate_sdk")
         self.assertRegex(self.manifest["version"], r"^\d+\.\d+\.\d+$")
-        self.assertEqual(self.manifest["version"], "1.8.0")
         self.assertIn("sdk_name = 'corporate_sdk'", read(INSTALL_PY))
         self.assertTrue(read(INSTALL_PY).startswith("# " + LICENSE_HEAD))
         # Same shape as the sibling halves: one flat installs list, no
@@ -335,6 +334,18 @@ class TestCorporateNextjs(unittest.TestCase):
         self.assertNotIn("export const", body)
         self.assertNotIn("Terms and Conditions", body, "the doctype name is base's LEGAL_DOCTYPE, said once")
 
+    def test_only_a_shells_own_page_is_drawn_as_markdown(self):
+        """`data/legal/<slug>.md` gets its headings and lists; what a backend publishes stays text."""
+        self.assertIn('{doc.markdown ? (', read(DOC_VIEW))
+        self.assertIn('<Markdown source={doc.body}', read(DOC_VIEW))
+        self.assertIn("return { name, title, body, disabled };", read(DOC_VIEW))
+
+    def test_a_mail_link_may_be_written_without_its_at_sign(self):
+        """`[hello at example.com](email:hello at example.com)`: the address stands in no file in one piece."""
+        src = read(os.path.join(os.path.dirname(LEGAL_COMPONENTS), "company", "markdown.tsx"))
+        self.assertIn('emailParts(address?.replace(" at ", "@"))', src)
+        self.assertIn("{same ? undefined : <Inline nodes={node.children} />}", src)
+
     def test_renderer_keeps_whitespace_and_is_generic(self):
         src = read(DOC_VIEW)
         self.assertIn("whitespace-pre-wrap", src)
@@ -480,7 +491,7 @@ class TestCorporateNextjs(unittest.TestCase):
         self.assertIn("if (backend) return null;", loader)
         self.assertIn('return readSiteData("legal") ?? null;', loader)
         self.assertIn("export function legalDocFromSiteData(slug: string, docs: SiteLegal): LegalDoc | null {", loader)
-        self.assertIn("return { name: slug, title: page.title, body: page.markdown, disabled: false };", loader)
+        self.assertIn("return { name: slug, title: page.title, body: page.markdown, disabled: false, markdown: true };", loader)
         # Both seams ask the folder first, and the pages still read only the seams.
         self.assertIn("const local = await siteLegalDocs();\n  if (local) return legalDocFromSiteData(slug, local);", loader)
         self.assertIn("const local = await siteLegalDocs();\n  if (local) {", loader)
@@ -542,7 +553,7 @@ class TestCorporateNextjs(unittest.TestCase):
                 "  if (gateway.failure) throw gateway.failure; return gateway.base; }\n"
             ),
             "legal-links.ts": "export interface PublicTerm { name: string; title: string; disabled: boolean }\n",
-            "legal-doc.ts": "export interface LegalDoc { name: string; title: string; body: string; disabled: boolean }\n",
+            "legal-doc.ts": "export interface LegalDoc { name: string; title: string; body: string; disabled: boolean; markdown?: boolean }\n",
             "site-data-kinds.ts": (
                 "export type SiteDataMode = 'local' | 'backend' | 'hybrid';\n"
                 "export interface SiteLegalPage { title: string; markdown: string }\n"
@@ -804,7 +815,7 @@ class TestSiteCredit(unittest.TestCase):
             run = subprocess.run([node, "--experimental-strip-types", "--no-warnings", probe],
                                  capture_output=True, text=True, timeout=60, cwd=tmp)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(run.stdout.strip(), "\u00a9 2026 Example Bakehouse \u00b7 Built with \u2665 by Cortex Media")
+        self.assertEqual(run.stdout.strip(), "\u00a9 2026 Example Bakehouse \u00b7 Built with \u2665 by CORTEX")
 
 
 class TestSouthRiverRender(unittest.TestCase):

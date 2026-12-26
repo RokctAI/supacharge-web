@@ -55,10 +55,10 @@
       "git": "https://github.com/RokctAI/corporate",
       "path": "../corporate/corporate/nextjs",
       "ref": "main",
-      "commit": "56f78d4755d11628227490e601b9f6ed45c27907",
-      "version": "1.8.0",
+      "commit": "94b27176275832f15b56b95761a5a5441251670d",
+      "version": "1.8.2",
       "install_py_sha256": "6e03485fd03617ea1e175adc50354a91af25e213908371fa3581083d8aa7d4ba",
-      "content_sha256": "d3616011c5a5f67f6a3fe59aeaa417e81f90e7d474d6ae75e5c38872183e8101"
+      "content_sha256": "f2d745d1e9d9e4c2f13b5277effe3e030c422220831684b1dcaa29792b54589b"
     },
     {
       "name": "lms_sdk",
