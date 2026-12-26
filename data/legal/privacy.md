@@ -56,9 +56,11 @@ These companies get what they need for their work:
 
 ## Questions in class
 
-A pupil can type a question to the host of a lesson. The host is artificial intelligence, not a person. Other pupils don't see the question, and nobody reads along while the pupil types. The questions are erased when the lesson ends.
+A pupil can type a question to the host of a lesson. The host is artificial intelligence, not a person. Other pupils don't see the question. What a pupil types is erased when the lesson ends, with one exception.
 
-When a pupil asks for a person or writes about danger, the person who runs Supacharge gets an email that says so, with the lesson and the time. That email can be read hours later, so it is no way to get help fast. In danger, call the police on 10111, or 112 from a cellphone, or Childline on 116.
+A program looks in every message for a pupil who asks for a person or writes about danger. Those messages are kept, with the pupil's name and email address, so that the owner of Supacharge can read them after signing in. Nobody else can. They are erased by themselves 90 days after the last one.
+
+The owner also gets an email with the lesson, the time and the reason, without the name or the words. That email can be read hours later, so it is no way to get help fast. In danger, call the police on 10111, or 112 from a cellphone, or Childline on 116.
 
 ## The chat on our website
 
