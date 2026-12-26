@@ -12,7 +12,7 @@ Supacharge belongs to Rokct Intelligence (Pty) Ltd, a South African company, reg
 
 A pupil under 18 can make an account, but no lesson opens until a parent or guardian says yes. Before that yes we already hold what the pupil typed: name, email, date of birth, school, grade and the parent's email address.
 
-We email the parent a code. The parent gives the yes with that code, from that email address. A teacher, a friend or a brother can't say yes for a parent. A parent whose email address is already known to us can add another child without a new code. For a child in Grades R to 3 inside a parent's own account, the parent ticks a box in the app.
+We email the parent a code. The parent gives the yes with that code, from that email address. A teacher, a friend or a brother can't say yes for a parent. A parent who has already used such a code can add another child from the app. The app shows a code, or we email one to the child, and the child types it in. That is then the parent's yes. For a child in Grades R to 3 inside a parent's own account, the parent ticks a box in the app.
 
 A pupil who gives no date of birth is treated as under 18. Somebody who told us they are under 18 can't change that later by typing an earlier date.
 
@@ -50,8 +50,8 @@ These companies get what they need for their work:
 
 - **PayFast** (South Africa) gets your email address and the amount, and takes your card details itself.
 - **Anthropic** (United States) makes the artificial intelligence that answers in class. It gets the question and the text of the lesson so far. It doesn't get the pupil's name or email, unless the pupil types it. When Anthropic can't answer, **Groq** (United States) may stand in and gets the same.
-- **OVHcloud** rents us the server that holds your details. It stands in Germany.
-- **Vercel** (United States) runs our website, and **Cloudflare** (United States) passes the traffic on to it and to our server.
+- **OVHcloud** rents us the server that holds your details and runs our website. It stands in Germany.
+- **Cloudflare** (United States) passes the traffic on to our website and our server.
 - **Google** (United States) passes on the messages to your phone. A message to a parent can hold the child's name, for example that they skipped a lesson.
 
 ## Questions in class
@@ -74,7 +74,7 @@ This part holds whenever our website shows a chat. An artificial intelligence an
 
 ## Outside South Africa
 
-Our server stands in Germany, where the law protects personal details strictly. Anthropic, Groq, Vercel, Cloudflare and Google are American companies. We send them only what this page says, because we can't give the lessons without them. A parent who says yes for a child says yes to this too.
+Our server stands in Germany, where the law protects personal details strictly. Anthropic, Groq, Cloudflare and Google are American companies. We send them only what this page says, because we can't give the lessons without them. A parent who says yes for a child says yes to this too.
 
 ## How long we keep it
 
