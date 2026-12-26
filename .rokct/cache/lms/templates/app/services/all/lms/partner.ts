@@ -48,7 +48,7 @@ export class PartnerService {
     >(
       "api.lms.partner_signup",
       { ...payload },
-      { requireAuth: false, throwOnError: true },
+      { requireAuth: false, throwOnError: true, visitor: true }, // the limit counts the person asking, not this website
     );
     const body =
       (res as { message?: { email?: string } } | null)?.message ?? res;

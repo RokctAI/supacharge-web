@@ -28,6 +28,15 @@
 * A subject's reviews and discussions show only once the server opens them (`lms_class_talk`, off until somebody can report and
   take away what is written). Sign-up asks for a parent's yes under 18, and the page follows what the server says of it.
 
+## 1.44.5
+
+* A partner who signs up on the website is counted by their own address, not by the website's for everybody together
+  (agent queue item 708). Built by Claude Duet.
+
+## 1.44.4
+
+* When a child was linked reads on the reader's own clock, not two hours early. Uses base_sdk 1.84.0's `storedMoment`, so base goes first (queue item 550). Built by Claude Duet.
+
 ## 1.44.3
 
 * While it says "Opening soon", nobody signs up by typing the address either: `/register` goes to the log-in page, which

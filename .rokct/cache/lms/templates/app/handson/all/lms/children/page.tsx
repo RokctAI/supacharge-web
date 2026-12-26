@@ -48,6 +48,7 @@ import { LinkedLearners } from "./linked-learners";
 
 import t from "@/app/lib/i18n";
 import { tx } from "@/app/lib/i18n/phrases";
+import { storedMoment } from "@/app/lib/stored-time";
 const GRADES = ["R", "1", "2", "3"];
 const AVATARS = [
   "lion",
@@ -297,7 +298,7 @@ export default function ChildrenPage() {
                     <div className="text-muted-foreground">
                       Your child types this on their own phone to keep all their
                       progress. It works once and expires{" "}
-                      {new Date(codes[c.id].expires_at).toLocaleDateString()}.
+                      {storedMoment(codes[c.id].expires_at).toLocaleDateString()}.
                       It is shown only now.
                     </div>
                   </div>
