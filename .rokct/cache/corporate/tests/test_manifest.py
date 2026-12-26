@@ -341,7 +341,7 @@ class TestCorporateNextjs(unittest.TestCase):
         self.assertIn("return { name, title, body, disabled };", read(DOC_VIEW))
 
     def test_a_mail_link_may_be_written_without_its_at_sign(self):
-        """`[hello at example.com](mailto:hello at example.com)`: the address stands in no file in one piece."""
+        """`[hello at example.com](email:hello at example.com)`: the address stands in no file in one piece."""
         src = read(os.path.join(os.path.dirname(LEGAL_COMPONENTS), "company", "markdown.tsx"))
         self.assertIn('emailParts(address?.replace(" at ", "@"))', src)
         self.assertIn("{same ? undefined : <Inline nodes={node.children} />}", src)

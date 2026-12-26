@@ -10,5 +10,5 @@ Changing one:
 2. Change the text in `data/legal/`, and its date in the first line.
 3. When it matters to people (money, rights, who sees a child's details): tell them at least 30 days before it counts. The texts promise that.
 
-Write an email address as `[hello at example.com](mailto:hello at example.com)`: the page puts it together for people only.
+Write an email address as `[hello at example.com](email:hello at example.com)`: the page puts it together for people only.
 What must stay true to the software: agent `.rokct/sessions/queue.md` item 1058.

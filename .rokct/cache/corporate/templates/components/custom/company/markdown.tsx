@@ -63,8 +63,8 @@ function Inline({ nodes }: { nodes: MarkdownInline[] }) {
             );
           case "link": {
             // A mail link: its address is hidden from the programs that collect them (Ray 2026-12-23).
-            // Written in the text as "hello at example.com", it is never in one piece in a public repo either.
-            const [, address, more = ""] = /^mailto:([^?]*)(\?.*)?$/i.exec(node.href) ?? [];
+            // Written in the text as (email:hello at example.com), it is never in one piece in a public repo either.
+            const [, address, more = ""] = /^(?:mailto|email):([^?]*)(\?.*)?$/i.exec(node.href) ?? [];
             const mail = emailParts(address?.replace(" at ", "@"));
             if (mail) {
               const [only] = node.children;

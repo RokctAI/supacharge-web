@@ -6,7 +6,7 @@ Version of 26 December 2026. These terms count from the day Supacharge opens.
 
 Supacharge gives online lessons that follow the South African school curriculum (CAPS), with practice, homework help and reports. It starts with Mathematics for Grades 10 to 12. The app also has a kids mode for Grades R to 3, inside a parent's account. Supacharge helps next to school and doesn't replace it.
 
-Supacharge belongs to Rokct Intelligence (Pty) Ltd, a South African company, registration number 2025/919921/07. In these terms "we" is that company. Write to us at [hello at supacharge.school](mailto:hello at supacharge.school).
+Supacharge belongs to Rokct Intelligence (Pty) Ltd, a South African company, registration number 2025/919921/07. In these terms "we" is that company. Write to us at [hello at supacharge.school](email:hello at supacharge.school).
 
 The tutors and the class hosts are made with artificial intelligence, and so are their voices. They are not people. Some voices are copied from people who agreed to it. The lessons are prepared beforehand and played at set times. What a tutor or a host says can be wrong, so check an important answer with your teacher or your textbook.
 

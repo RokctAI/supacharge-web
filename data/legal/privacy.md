@@ -6,7 +6,7 @@ This page says what Supacharge knows about you, why, who else sees it, and how y
 
 ## Who we are
 
-Supacharge belongs to Rokct Intelligence (Pty) Ltd, a South African company, registration number 2025/919921/07. The law that protects your details is the Protection of Personal Information Act (POPIA). Our Information Officer, the person who answers for that, is the head of the company. Write to [hello at supacharge.school](mailto:hello at supacharge.school).
+Supacharge belongs to Rokct Intelligence (Pty) Ltd, a South African company, registration number 2025/919921/07. The law that protects your details is the Protection of Personal Information Act (POPIA). Our Information Officer, the person who answers for that, is the head of the company. Write to [hello at supacharge.school](email:hello at supacharge.school).
 
 ## Pupils under 18
 
@@ -88,7 +88,7 @@ We make backup copies, and only we can open them. New ones are written over old 
 
 ## Your rights
 
-You, or a parent for a child, may ask what we know, have it corrected, have it erased, or object to how we use it. Deleting an account is in the app under Profile. For anything else, write to us at [hello at supacharge.school](mailto:hello at supacharge.school).
+You, or a parent for a child, may ask what we know, have it corrected, have it erased, or object to how we use it. Deleting an account is in the app under Profile. For anything else, write to us at [hello at supacharge.school](email:hello at supacharge.school).
 
 If we don't help you, you can complain to the Information Regulator: [inforegulator.org.za](https://inforegulator.org.za/), 0800 017 160 (free), or Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg.
 

@@ -92,9 +92,9 @@ describe('parseInline', () => {
 
 describe('isSafeHref', () => {
   it('reads a mail link whose address is written with "at"', () => {
-    assert.deepEqual(parseInline('Write to [hello at x.co](mailto:hello at x.co).'), [
+    assert.deepEqual(parseInline('Write to [hello at x.co](email:hello at x.co).'), [
       { type: 'text', text: 'Write to ' },
-      { type: 'link', href: 'mailto:hello at x.co', children: [{ type: 'text', text: 'hello at x.co' }] },
+      { type: 'link', href: 'email:hello at x.co', children: [{ type: 'text', text: 'hello at x.co' }] },
       { type: 'text', text: '.' },
     ]);
   });
