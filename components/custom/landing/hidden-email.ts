@@ -45,11 +45,17 @@ const NAME = "[A-Za-z0-9](?:[A-Za-z0-9._%+'-]*[A-Za-z0-9_])?";
 const SITE = "(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}";
 /** An @, also the way HTML may spell it. */
 const AT = "(?:@|&#0*64;|&#[xX]0*40;|&commat;)";
-const finder = () => new RegExp(`(?<![A-Za-z0-9._%+-])(${NAME})${AT}(${SITE})(?![A-Za-z0-9])`, "g");
+const finder = () =>
+  new RegExp(
+    `(?<![A-Za-z0-9._%+-])(${NAME})${AT}(${SITE})(?![A-Za-z0-9])`,
+    "g",
+  );
 const WHOLE = new RegExp(`^\\s*(${NAME})${AT}(${SITE})\\s*$`);
 
 /** "help@example.com" -> its two parts; null when it is not one address. */
-export function emailParts(address: string | null | undefined): EmailParts | null {
+export function emailParts(
+  address: string | null | undefined,
+): EmailParts | null {
   const m = WHOLE.exec(address ?? "");
   return m ? { name: m[1], site: m[2] } : null;
 }
@@ -82,17 +88,26 @@ export function cutAtEmails(text: string): (string | EmailParts)[] {
 
 /** Words with every address spoken, for a place that takes no element. */
 export function spokenEmails(text: string, at = "at"): string {
-  return text.replace(finder(), (_, name: string, site: string) => spokenEmail({ name, site }, at));
+  return text.replace(finder(), (_, name: string, site: string) =>
+    spokenEmail({ name, site }, at),
+  );
 }
 
-const quoted = (s: string) => s.replace(/&(?!#?\w+;)/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const quoted = (s: string) =>
+  s
+    .replace(/&(?!#?\w+;)/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;");
 
 /** The attributes that <EmailHtml> brings to life. */
 function marks({ name, site }: EmailParts, more = "", words = false): string {
   return `data-mail-name="${quoted(name)}" data-mail-site="${quoted(site)}"${more ? ` data-mail-more="${quoted(more)}"` : ""}${words ? ' data-mail-words=""' : ""}`;
 }
 
-const MAILTO = new RegExp(`\\shref\\s*=\\s*(["'])\\s*mailto:(${NAME})(?:${AT}|%40)(${SITE})(\\?[^"']*)?\\s*\\1`, "i");
+const MAILTO = new RegExp(
+  `\\shref\\s*=\\s*(["'])\\s*mailto:(${NAME})(?:${AT}|%40)(${SITE})(\\?[^"']*)?\\s*\\1`,
+  "i",
+);
 const ANY_MAILTO = /\shref\s*=\s*(["'])\s*mailto:[^"']*\1/i;
 
 /**
@@ -105,14 +120,26 @@ export function hideEmailsInHtml(html: string, at = "at"): string {
     .map((piece) => {
       if (piece.startsWith("<")) {
         const m = MAILTO.exec(piece);
-        piece = m ? piece.replace(MAILTO, () => ` ${marks({ name: m[2], site: m[3] }, m[4], true)}`) : piece.replace(ANY_MAILTO, "");
+        piece = m
+          ? piece.replace(
+              MAILTO,
+              () => ` ${marks({ name: m[2], site: m[3] }, m[4], true)}`,
+            )
+          : piece.replace(ANY_MAILTO, "");
         // An address inside a web address keeps working; one in a picture's words or a title is spoken.
-        const kept = piece.replace(/(\s(?:href|src)\s*=\s*)("[^"]*"|'[^']*')/gi, (_, key: string, value: string) =>
-          key + value.replace(finder(), "$1%40$2"));
+        const kept = piece.replace(
+          /(\s(?:href|src)\s*=\s*)("[^"]*"|'[^']*')/gi,
+          (_, key: string, value: string) =>
+            key + value.replace(finder(), "$1%40$2"),
+        );
         return spokenEmails(kept, at);
       }
       return cutAtEmails(piece)
-        .map((part) => (typeof part === "string" ? part : `<span ${marks(part)}>${spokenEmail(part, at)}</span>`))
+        .map((part) =>
+          typeof part === "string"
+            ? part
+            : `<span ${marks(part)}>${spokenEmail(part, at)}</span>`,
+        )
         .join("");
     })
     .join("");

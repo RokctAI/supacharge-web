@@ -30,7 +30,10 @@
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 
-import { spokenEmail, wholeEmail } from "@/components/custom/landing/hidden-email";
+import {
+  spokenEmail,
+  wholeEmail,
+} from "@/components/custom/landing/hidden-email";
 import { tx } from "@/app/lib/i18n/phrases";
 
 const never = () => () => {};
@@ -49,13 +52,29 @@ export interface HiddenEmailProps {
 
 /** The whole address in the browser, "" on the server and in the page's first HTML. */
 export function useHiddenEmail(name: string, site: string): string {
-  return useSyncExternalStore(never, () => wholeEmail({ name, site }), () => "");
+  return useSyncExternalStore(
+    never,
+    () => wholeEmail({ name, site }),
+    () => "",
+  );
 }
 
-export function HiddenEmail({ name, site, link = true, more = "", className, children }: HiddenEmailProps) {
+export function HiddenEmail({
+  name,
+  site,
+  link = true,
+  more = "",
+  className,
+  children,
+}: HiddenEmailProps) {
   const mail = useHiddenEmail(name, site);
   const words = children ?? (mail || spokenEmail({ name, site }, tx("at")));
-  if (!link) return className ? <span className={className}>{words}</span> : <>{words}</>;
+  if (!link)
+    return className ? (
+      <span className={className}>{words}</span>
+    ) : (
+      <>{words}</>
+    );
   return (
     <a className={className} href={mail ? `mailto:${mail}${more}` : undefined}>
       {words}
@@ -64,14 +83,32 @@ export function HiddenEmail({ name, site, link = true, more = "", className, chi
 }
 
 /** Brings the addresses in <EmailHtml>'s HTML to life. */
-export function HiddenEmailHtml({ html, className }: { html: string; className?: string }) {
+export function HiddenEmailHtml({
+  html,
+  className,
+}: {
+  html: string;
+  className?: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    box.current?.querySelectorAll<HTMLElement>("[data-mail-name]").forEach((e) => {
-      const mail = wholeEmail({ name: e.dataset.mailName ?? "", site: e.dataset.mailSite ?? "" });
-      if (e.tagName === "A") e.setAttribute("href", `mailto:${mail}${e.dataset.mailMore ?? ""}`);
-      if (e.dataset.mailWords === undefined) e.textContent = mail;
-    });
+    box.current
+      ?.querySelectorAll<HTMLElement>("[data-mail-name]")
+      .forEach((e) => {
+        const mail = wholeEmail({
+          name: e.dataset.mailName ?? "",
+          site: e.dataset.mailSite ?? "",
+        });
+        if (e.tagName === "A")
+          e.setAttribute("href", `mailto:${mail}${e.dataset.mailMore ?? ""}`);
+        if (e.dataset.mailWords === undefined) e.textContent = mail;
+      });
   }, [html]);
-  return <div ref={box} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <div
+      ref={box}
+      className={className}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
