@@ -18,6 +18,14 @@
 // ./landing/hidden-email.ts): a legal text, a blog post, a tender's contact. Draw them from a server
 // component, so that the words themselves are not sent to the browser a second time with the address in them.
 
+// ==========================================
+// [GENERATED TEMPLATE FILE]
+// This file was installed from: base_sdk
+// Feel free to modify and customize this code.
+// Note: If you edit this file, the SDK installer will detect your changes
+// and automatically skip overwriting it during future upgrades.
+// ==========================================
+
 import React from "react";
 
 import { HiddenEmail, HiddenEmailHtml } from "@/components/custom/hidden-email.client";

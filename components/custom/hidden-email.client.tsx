@@ -14,6 +14,13 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 "use client";
+// ==========================================
+// [GENERATED TEMPLATE FILE]
+// This file was installed from: base_sdk
+// Feel free to modify and customize this code.
+// Note: If you edit this file, the SDK installer will detect your changes
+// and automatically skip overwriting it during future upgrades.
+// ==========================================
 
 // One email address on a public page (base_sdk 1.82.0; why: ./landing/hidden-email.ts). The page and its
 // scripts carry the two parts; here, in the visitor's browser, they become the address, as a plain link

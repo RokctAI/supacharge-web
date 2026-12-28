@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.48.0
+
+* Supacharge.school registers its chat, off until the owner switches it on in the Sticks app (Ray 2026-12-26: "Chat is needed
+  for my businesses. Sticks, cortex, Polaris and supacharge", "Yes, build it"). What the Stick may say is what the page says,
+  "Opening soon" included. A pupil gives a parent's or guardian's details. Needs base_sdk 1.89.0. Built by Claude Duet.
+
+## 1.46.0
+
+* `/handson/all/lms/help`, for the owner of the school only: which pupil asked for a person, or wrote about danger, in a live
+  lesson's chat, what they wrote, and "I've seen to it". The owner's email opens it (agent queue item 1045; Ray, 2026-12-26:
+  "Yes, email me"). Needs replay's server part 0.3.0. Built by Claude Duet.
+
+## 1.44.5
+
+* A partner who signs up on the website is counted by their own address, not by the website's for everybody together
+  (agent queue item 708). Built by Claude Duet.
+
+## 1.44.4
+
+* When a child was linked reads on the reader's own clock, not two hours early. Uses base_sdk 1.84.0's `storedMoment`, so base goes first (queue item 550). Built by Claude Duet.
+
 ## 1.44.3
 
 * While it says "Opening soon", nobody signs up by typing the address either: `/register` goes to the log-in page, which

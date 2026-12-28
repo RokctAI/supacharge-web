@@ -42,6 +42,7 @@ import "@/app/styles/rokct-scroll.css";
 import "@/app/styles/rokct-rise.css";
 
 import React from "react";
+import { redirect } from "next/navigation";
 
 import { getLandingPlans, type LandingPlan } from "@/app/actions/base/landing";
 import { buildPageMetadata } from "@/app/lib/site-metadata";
@@ -49,6 +50,8 @@ import { getPlatformSession } from "@/app/services/base/session";
 import { Hero } from "@/components/custom/hero";
 import { LandingContent } from "@/components/custom/landing-content";
 import { LANDING_CONFIG } from "@/components/custom/landing/landing-config";
+import { landingRedirect } from "@/components/custom/landing/landing-redirect";
+import { visitorOf } from "@/components/custom/landing/site-frame";
 import {
   resolveLandingPage,
   type LoadedSection,
@@ -116,6 +119,10 @@ function RegisteredSections({
 }
 
 export default async function LandingPage() {
+  // A home SDK with nothing to sell here sends /landing to its own page
+  // (1.75.0, components/custom/landing/landing-redirect.ts).
+  const away = landingRedirect();
+  if (away) redirect(away);
   const session = await getPlatformSession();
   // The shell's data mode (1.35.0; composer.json "data", bundled at build
   // time). A "local" shell has no backend: its plans are never fetched
@@ -131,9 +138,10 @@ export default async function LandingPage() {
     }
   }
   const page = await resolveLandingPage({ plans, session, dataMode });
+  const visitor = visitorOf(session);
   return (
     <LandingContent
-      session={session}
+      session={visitor}
       menu={page.menu}
       rootClass={page.rootClass}
       dataMode={dataMode}
@@ -142,7 +150,7 @@ export default async function LandingPage() {
           sections={page.overlays}
           plans={plans}
           nav={page.navItems}
-          session={session}
+          session={visitor}
           dataMode={dataMode}
         />
       }
@@ -158,7 +166,7 @@ export default async function LandingPage() {
           sections={page.flow}
           plans={plans}
           nav={page.navItems}
-          session={session}
+          session={visitor}
           dataMode={dataMode}
         />
       }

@@ -162,6 +162,7 @@ class PartnerSignupPageTest(unittest.TestCase):
         self.assertIn('"api.lms.partner_signup"', code)
         self.assertIn("platformCall", code)
         self.assertIn("requireAuth: false", code)
+        self.assertIn("visitor: true", code)  # ten who sign up from one website are ten people, not one
         self.assertIn('"app/services/base/platform-gateway.ts"', json.dumps(load_manifest()["requires"]))
         frappe = read(FRAPPE_MANIFEST)
         self.assertIn('"{app_name}.api.lms.partner_signup"', frappe)

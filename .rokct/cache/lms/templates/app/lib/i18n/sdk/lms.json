@@ -700,7 +700,21 @@
       "Nothing is for sale yet. The prices will stand here when lessons open.": "Niks is nog te koop nie. Die pryse sal hier staan wanneer lesse oopmaak.",
       "Yes. IEB schools teach the same national curriculum as CAPS schools. We don't include IEB past papers.": "Ja. IEB-skole onderrig dieselfde nasionale kurrikulum as KABV-skole. Ons sluit nie vorige IEB-vraestelle in nie.",
       "My child is under 18. What do I have to do?": "My kind is onder 18. Wat moet ek doen?",
-      "Say yes before their first lesson. We email you, and it costs nothing.": "Sê ja voor hul eerste les. Ons stuur vir jou 'n e-pos, en dit kos niks."
+      "Say yes before their first lesson. We email you, and it costs nothing.": "Sê ja voor hul eerste les. Ons stuur vir jou 'n e-pos, en dit kos niks.",
+      "Pupils who asked for help": "Leerlinge wat om hulp gevra het",
+      "A pupil is here when they asked for a person in a lesson's chat, or wrote something that may mean they are not safe.": "'n Leerling staan hier wanneer hulle in 'n les se klets vir 'n mens gevra het, of iets geskryf het wat kan beteken dat hulle nie veilig is nie.",
+      "This can't be shown. It is only for the owner of the school.": "Dit kan nie gewys word nie. Dit is net vir die eienaar van die skool.",
+      "If a child is in danger now, call the police on 10111, or 112 from a cell phone. Childline helps with what to do next: 116, a free call.": "As 'n kind nou in gevaar is, bel die polisie by 10111, of 112 van 'n selfoon af. Childline help met wat om volgende te doen: 116, 'n gratis oproep.",
+      "Nobody has asked.": "Niemand het gevra nie.",
+      "What a pupil wrote is deleted by itself after {{days}} days.": "Wat 'n leerling geskryf het, word vanself ná {{days}} dae uitgevee.",
+      "That wasn't saved. Try again.": "Dit is nie gestoor nie. Probeer weer.",
+      "A pupil whose account is gone": "'n Leerling wie se rekening weg is",
+      "Seen to": "Afgehandel",
+      "May be in danger": "Is dalk in gevaar",
+      "Asks for a person": "Vra vir 'n mens",
+      "Lesson:": "Les:",
+      "Open it again": "Maak dit weer oop",
+      "I've seen to it": "Ek het dit hanteer"
     }
   }
 }
