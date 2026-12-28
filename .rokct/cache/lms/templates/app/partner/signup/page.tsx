@@ -29,12 +29,14 @@
 // Presentation only: the form's fields, action and submit are unchanged.
 
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import "./partner-signup.css";
 
 import { Header } from "@/components/custom/header";
 import { SiteCredit } from "@/components/custom/site-credit";
 import { LANDING_CONFIG } from "@/components/custom/landing/landing-config";
+import { OPENING_SOON } from "@/components/custom/landing/lms-opening-soon";
 import { LmsTheme } from "@/components/custom/landing/lms-theme";
 import { LMS_ROOT_CLASS } from "@/components/custom/landing/lms-theme-classes";
 import { PartnerSignupForm } from "./partner-signup-form";
@@ -79,6 +81,7 @@ const PARTNER_NEXT_STEPS = [
 ] as const;
 
 export default function PartnerSignupPage() {
+  if (OPENING_SOON) redirect("/landing"); // nobody signs up until the doors open
   return (
     <div className={`${LMS_ROOT_CLASS} ps-root flex min-h-screen flex-col`}>
       <LmsTheme />

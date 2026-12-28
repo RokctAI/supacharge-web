@@ -1,6 +1,7 @@
 // Tailwind and the shared token set for every route in this shell.
 // base_sdk's landing pulls its own extra sheets on top (the platform
 // scrollbar, lms_sdk's theme); this is the one the root layout owns.
+import { Toaster } from "sonner";
 import "./globals.css";
 // The shared platform scrollbar (base_sdk), on every route, not only /landing.
 import "./styles/rokct-scroll.css";
@@ -99,6 +100,8 @@ export default async function RootLayout({
           disableTransitionOnChange
         >
           <SessionProvider>{children}</SessionProvider>
+          {/* What a page says back: a wrong password, a saved form. */}
+          <Toaster position="top-center" theme="system" richColors />
         </ThemeProvider>
         <script
           type="application/ld+json"

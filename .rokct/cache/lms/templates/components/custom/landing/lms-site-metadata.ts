@@ -54,6 +54,8 @@
 // 02-auth_login. Against base_sdk 1.15.0 the registry has neither field
 // and lays the rest over the default unchanged.
 
+import { OPENING_SOON, SOON_METADATA } from "@/components/custom/landing/lms-opening-soon";
+
 /** The subset of base_sdk >= 1.15.0's SiteMetadataCopy this module fills. */
 export interface LmsSiteMetadata {
   title: string;
@@ -97,5 +99,7 @@ const LMS_SITE_METADATA: LmsSiteMetadata = {
   still: "/brand/social-still.png",
   stillAnchor: "bottom",
 };
+
+if (OPENING_SOON) Object.assign(LMS_SITE_METADATA, SOON_METADATA);
 
 export default LMS_SITE_METADATA;

@@ -54,6 +54,7 @@ import {
   LMS_LANDING_CONFIG,
   type PartnersJoinConfig,
 } from "@/components/custom/landing/lms-landing-config";
+import { OPENING_SOON } from "@/components/custom/landing/lms-opening-soon";
 import type {
   PageSectionMeta,
   PageSectionProps,
@@ -174,12 +175,14 @@ export function LmsPartnersSection({
           <div className="flex flex-col gap-4 sc-card sc-card-primary p-6 md:p-8">
             <RiShieldCheckLine className="size-6 text-[var(--sc-primary)]" aria-hidden="true" />
             <p className="text-lg leading-relaxed">{tx(config.boundary)}</p>
-            <div className="mt-auto border-t border-[var(--sc-primary)] pt-4">
-              <h4 className="font-bold">{tx(config.sponsors.heading)}</h4>
-              <p className="text-sm text-[var(--sc-ink-2)] leading-relaxed">
-                {tx(config.sponsors.text)}
-              </p>
-            </div>
+            {config.sponsors && (
+              <div className="mt-auto border-t border-[var(--sc-primary)] pt-4">
+                <h4 className="font-bold">{tx(config.sponsors.heading)}</h4>
+                <p className="text-sm text-[var(--sc-ink-2)] leading-relaxed">
+                  {tx(config.sponsors.text)}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -194,15 +197,17 @@ export function LmsPartnersSection({
         {config.join ? (
           <LmsSponsorCard join={config.join} />
         ) : (
-          <div className="flex flex-col items-center gap-2 text-center">
-            <Link
-              href={signupUrl}
-              className="sc-btn sc-btn-primary"
-            >
-              {tx(config.cta.label)}
-            </Link>
-            <p className="text-sm text-[var(--sc-ink-2)]">{tx(config.cta.sub)}</p>
-          </div>
+          config.cta && (
+            <div className="flex flex-col items-center gap-2 text-center">
+              <Link
+                href={signupUrl}
+                className="sc-btn sc-btn-primary"
+              >
+                {tx(config.cta.label)}
+              </Link>
+              <p className="text-sm text-[var(--sc-ink-2)]">{tx(config.cta.sub)}</p>
+            </div>
+          )
         )}
       </div>
     </section>
@@ -220,6 +225,7 @@ export const meta: PageSectionMeta = {
   order: 50,
   nav: [{ id: "partners", label: "Partners", badge: "new" }],
 };
+if (OPENING_SOON) meta.nav = [{ id: "partners", label: "Parents" }];
 
 export default function LmsPartnersPageSection({
   id,

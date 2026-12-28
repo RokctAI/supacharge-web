@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.48.0
+
+* Supacharge.school registers its chat, off until the owner switches it on in the Sticks app (Ray 2026-12-26: "Chat is needed
+  for my businesses. Sticks, cortex, Polaris and supacharge", "Yes, build it"). What the Stick may say is what the page says,
+  "Opening soon" included. A pupil gives a parent's or guardian's details. Needs base_sdk 1.89.0. Built by Claude Duet.
+
+## 1.46.0
+
+* `/handson/all/lms/help`, for the owner of the school only: which pupil asked for a person, or wrote about danger, in a live
+  lesson's chat, what they wrote, and "I've seen to it". The owner's email opens it (agent queue item 1045; Ray, 2026-12-26:
+  "Yes, email me"). Needs replay's server part 0.3.0. Built by Claude Duet.
+
+## 1.44.5
+
+* A partner who signs up on the website is counted by their own address, not by the website's for everybody together
+  (agent queue item 708). Built by Claude Duet.
+
+## 1.44.4
+
+* When a child was linked reads on the reader's own clock, not two hours early. Uses base_sdk 1.84.0's `storedMoment`, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.44.3
+
+* While it says "Opening soon", nobody signs up by typing the address either: `/register` goes to the log-in page, which
+  shows no "Create an account" or "Sign up", and `/partner/signup` goes to the front page.
+
+## 1.44.2
+
+* Supacharge's front page says "Opening soon" (agent queue item 662; Ray, 2026-12-23: "Yes" to the pages): no prices, apps,
+  tutors by name, sign-up or log-in, Grades 10 to 12 only, and it says that the tutors are AI. All of it in one new file,
+  `lms-opening-soon.ts`; the full page comes back when its `OPENING_SOON` is set to false.
+* The five made-up reviews and "Trusted by learners" are gone for good. The links at the foot work from every page.
+* The foot no longer names a version, so this part fits base_sdk before and after it took that away (queue item 836).
+
 ## 1.44.1
 
 * The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.

@@ -88,6 +88,7 @@ import {
   lmsFooterDownloads,
 } from "@/components/custom/landing/lms-footer-chrome";
 import { LMS_LANDING_CONFIG } from "@/components/custom/landing/lms-landing-config";
+import { OPENING_SOON } from "@/components/custom/landing/lms-opening-soon";
 import type {
   PageSectionMeta,
   PageSectionProps,
@@ -141,12 +142,16 @@ export async function LmsFooterSection({
                 {tx(link.label)}
               </Link>
             ))}
-            <Link href={loginUrl} className="hover:text-[var(--sc-ink)] transition-colors">
-              {tx("Sign in")}
-            </Link>
-            <Link href={signupUrl} className="hover:text-[var(--sc-ink)] transition-colors">
-              {tx("Create an account")}
-            </Link>
+            {!OPENING_SOON && (
+              <>
+                <Link href={loginUrl} className="hover:text-[var(--sc-ink)] transition-colors">
+                  {tx("Sign in")}
+                </Link>
+                <Link href={signupUrl} className="hover:text-[var(--sc-ink)] transition-colors">
+                  {tx("Create an account")}
+                </Link>
+              </>
+            )}
           </nav>
         </div>
         <FooterChromeRow
