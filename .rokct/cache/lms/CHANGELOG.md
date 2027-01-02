@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.47.0
+## 1.49.0
 
 * One plan, by the month or the year; what is bought once is a ticket (Ray, 2026-12-23: "Unless others can be called something other
   than plan like ticket"). The tickets stand under the plan, no longer behind a swipe and never as "Most popular", and only while
@@ -13,20 +13,26 @@
 * The "Scroll to top" arrow hides again at the top of a page. It stood on every page all the time, over whatever lay under it.
 * The front page and the sponsors' page say only what is built: one alert (a skipped session), the questions before a skip without a
   pass mark, the emailed six numbers, no Practice or knowledge bites until they hold questions. Built by Claude Duet.
-
-## 1.46.0
-
 * Mathematics in Grades 10 to 12 opens first (Ray, 2026-12-23: "Yes, Maths first"). "Opening soon" says so, and the full page
   offers that alone when the doors open: the other subjects and grades wear "soon", only the Mathematics tutors stand on it, and
   its questions say that the tutors are AI and that a parent says yes first (`lms-maths-first.ts`).
 * "My Profile" shows and saves a person's own details through the server's own calls; before, it stayed empty and said "saved"
   for something that wasn't. The certificates tab and the "Bio" line are gone: nothing gives certificates, and nothing kept a bio.
   Built by Claude Duet.
-
-## 1.45.0
-
 * A subject's reviews and discussions show only once the server opens them (`lms_class_talk`, off until somebody can report and
   take away what is written). Sign-up asks for a parent's yes under 18, and the page follows what the server says of it.
+
+## 1.48.0
+
+* Supacharge.school registers its chat, off until the owner switches it on in the Sticks app (Ray 2026-12-26: "Chat is needed
+  for my businesses. Sticks, cortex, Polaris and supacharge", "Yes, build it"). What the Stick may say is what the page says,
+  "Opening soon" included. A pupil gives a parent's or guardian's details. Needs base_sdk 1.89.0. Built by Claude Duet.
+
+## 1.46.0
+
+* `/handson/all/lms/help`, for the owner of the school only: which pupil asked for a person, or wrote about danger, in a live
+  lesson's chat, what they wrote, and "I've seen to it". The owner's email opens it (agent queue item 1045; Ray, 2026-12-26:
+  "Yes, email me"). Needs replay's server part 0.3.0. Built by Claude Duet.
 
 ## 1.44.5
 

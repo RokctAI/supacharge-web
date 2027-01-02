@@ -1,6 +1,7 @@
 {
   "name": "lms_sdk",
-  "version": "1.47.0",
+  "version": "1.49.0",
+  "_comment_version_1_48_0": "1.44.3 -> 1.48.0 (built by Claude Duet; Ray 2026-12-26: \"Chat is needed for my businesses. Sticks, cortex, Polaris and supacharge\", \"Yes, build it\"): supacharge.school registers its chat (components/custom/landing/lms-site-chat.ts) with base_sdk 1.89.0: its greeting, colours, facts from the page itself and rules. Nobody sees it until the owner switches it on in the Sticks app.",
   "_comment_version_1_44_0": "1.44.0: landing copy reads in Afrikaans when the visitor picks AF (tx() phrase book in lms.json af.__phrases; needs base_sdk >= 1.66.0 for app/lib/i18n/phrases.ts). Afrikaans is machine-drafted and needs a fluent skim.",
   "_comment_version_1_43_1": "1.43.1: landing sections rise and fade in as they scroll into view (CSS scroll-driven, no JS, off under reduced motion; Ray 2026-11-20 motion pass). Nothing to install.",
   "_comment_version_1_42_3": "1.42.3: style only (motion pass, Ray 2026-11-14). milestone dots and floating nav animate named properties with ease-out and honour reduced motion. Nothing to install.",
@@ -101,6 +102,10 @@
     {
       "from": "templates/components/custom/lms-download-app.tsx",
       "to": "components/custom/lms-download-app.tsx"
+    },
+    {
+      "from": "templates/components/custom/landing/lms-site-chat.ts",
+      "to": "components/custom/landing/lms-site-chat.ts"
     },
     {
       "from": "templates/components/custom/landing/lms-back-to-top.ts",
@@ -494,6 +499,11 @@
       "replacement": "  { id: \"lms-site-metadata\", load: () => import(\"@/components/custom/landing/lms-site-metadata\") },"
     },
     {
+      "target": "components/custom/landing/site-chat.ts",
+      "placeholder": "// @rokct-sdk-site-chat-start",
+      "replacement": "  { id: \"lms-site-chat\", load: () => import(\"@/components/custom/landing/lms-site-chat\") },"
+    },
+    {
       "target": "components/custom/landing/back-to-top-style.ts",
       "placeholder": "// @rokct-sdk-back-to-top-style-start",
       "replacement": "  { id: \"lms-back-to-top\", load: () => import(\"@/components/custom/landing/lms-back-to-top\") },"
@@ -555,6 +565,7 @@
     "components/custom/landing/page-sections.ts",
     "components/custom/landing/plans-query.ts",
     "components/custom/landing/site-metadata.ts",
+    "components/custom/landing/site-chat.ts",
     "components/custom/landing/back-to-top-style.ts",
     "components/custom/landing/back-to-top.ts",
     "components/custom/landing/network-strip.ts",

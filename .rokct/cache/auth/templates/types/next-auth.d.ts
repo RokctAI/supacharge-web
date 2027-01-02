@@ -43,6 +43,8 @@ declare module "next-auth" {
       modules?: string[];
       /** The business's SDK list on the one site (Pulsar api.system.my_sdks); "*" for every SDK. */
       sdks?: string[] | "*";
+      /** False for a customer, a shop or a driver of the business; missing with an older server. */
+      worksHere?: boolean;
       /** Signed in at the platform address (one site): the platform's own staff, in no business. */
       platformAdmin?: boolean;
       allowed_models?: string[];
@@ -54,6 +56,9 @@ declare module "next-auth" {
   interface User {
     apiKey?: string;
     apiSecret?: string;
+    /** When the two keys above stop (epoch ms), and what renews them (app/(auth)/keep-signed-in.ts). */
+    keysEnd?: number;
+    refreshToken?: string;
     roles?: string[];
     siteName?: string;
     isPaaS?: boolean;
@@ -65,11 +70,11 @@ declare module "next-auth" {
     modules?: string[];
     /** The business's SDK list on the one site (Pulsar api.system.my_sdks); "*" for every SDK. */
     sdks?: string[] | "*";
+    /** False for a customer, a shop or a driver of the business; missing with an older server. */
+    worksHere?: boolean;
     /** Signed in at the platform address (one site): the platform's own staff, in no business. */
     platformAdmin?: boolean;
     allowed_models?: string[];
-    /** Returned by authorize; kept nowhere. */
-    refreshToken?: string | null;
     /** The subscription call failed at login; the defaults above are provisional. */
     subscriptionPending?: boolean;
     location?: string | null;
@@ -82,6 +87,9 @@ declare module "next-auth/jwt" {
     id?: string;
     apiKey?: string;
     apiSecret?: string;
+    /** When the two keys above stop (epoch ms), and what renews them (app/(auth)/keep-signed-in.ts). */
+    keysEnd?: number;
+    refreshToken?: string;
     roles?: string[];
     siteName?: string;
     isPaaS?: boolean;
@@ -93,6 +101,8 @@ declare module "next-auth/jwt" {
     modules?: string[];
     /** The business's SDK list on the one site (Pulsar api.system.my_sdks); "*" for every SDK. */
     sdks?: string[] | "*";
+    /** False for a customer, a shop or a driver of the business; missing with an older server. */
+    worksHere?: boolean;
     /** Signed in at the platform address (one site): the platform's own staff, in no business. */
     platformAdmin?: boolean;
     allowed_models?: string[];

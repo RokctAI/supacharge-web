@@ -25,6 +25,8 @@ import { envBaseUrl, sameSite } from "@/app/services/base/tenant-hosts";
 
 import { accountEmail, cleanEmail } from "./account-email";
 import { authConfig } from "./auth.config";
+import { keysEndOf } from "./keep-signed-in";
+import { isSignedOut, newSignInId, rememberSignedOut } from "./signed-out";
 import { loadTenantLink, type TenantLinkRecord } from "./tenant-link";
 import {
   LOGIN_CMD,
@@ -46,14 +48,16 @@ const PLATFORM_HOME = "/handson";
 /**
  * The business's SDK list on the one site (Pulsar api.system.my_sdks): SDK
  * names, "*" for every SDK, or undefined when the backend gives no answer
- * (an older backend, a timeout). Never throws. session: null, because this
+ * (an older backend, a timeout). With it, whether the person works at the
+ * business: false for its customers, shops and drivers; left out by an older
+ * backend. Never throws. session: null, because this
  * also runs inside the session callback; the Authorization header is the
  * credential.
  */
 async function fetchSdks(
   baseUrl: string,
   authorization: string,
-): Promise<string[] | "*" | undefined> {
+): Promise<{ sdks: string[] | "*"; worksHere?: boolean } | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const r = await Promise.race([
@@ -71,12 +75,41 @@ async function fetchSdks(
       }),
     ]).finally(() => clearTimeout(timer));
     const v = r?.sdks;
-    if (v === "*") return "*";
-    if (Array.isArray(v) && v.every((x: unknown) => typeof x === "string")) return v;
+    if (v === "*" || (Array.isArray(v) && v.every((x: unknown) => typeof x === "string")))
+      return { sdks: v, worksHere: typeof r.works_here === "boolean" ? r.works_here : undefined };
   } catch (e) {
     console.warn("Could not read the business's SDK list", e);
   }
   return undefined;
+}
+
+/** How long an SDK list that did not come is not asked for again. */
+const SDKS_SILENCE_MS = 60_000;
+const SDKS_KEPT = 1_000;
+type SdksKept = Map<string, { until: number; sdks: ReturnType<typeof fetchSdks> }>;
+// On globalThis: Next builds this file once for the pages and again for the API routes.
+const shared = globalThis as typeof globalThis & { __authSdksKept?: SdksKept };
+const sdksKept: SdksKept = (shared.__authSdksKept ??= new Map());
+
+/**
+ * The same list for a sign-in older than SDKS_REFRESH_MS, asked for once and
+ * kept in this server's memory. A page can't write the renewed token back to
+ * the cookie, so each read of the session asked the server again, several
+ * times a page and one after the other (Ray 2026-12-23: "opening each page
+ * kinda slow").
+ */
+function sdksAgain(baseUrl: string, authorization: string): ReturnType<typeof fetchSdks> {
+  const key = `${baseUrl}\n${authorization}`;
+  const held = sdksKept.get(key);
+  if (held && held.until > Date.now()) return held.sdks;
+  const entry = { until: Date.now() + SDKS_REFRESH_MS, sdks: fetchSdks(baseUrl, authorization) };
+  void entry.sdks.then((sdks) => {
+    if (sdks === undefined) entry.until = Date.now() + SDKS_SILENCE_MS;
+  });
+  sdksKept.delete(key);
+  if (sdksKept.size >= SDKS_KEPT) sdksKept.delete(sdksKept.keys().next().value!);
+  sdksKept.set(key, entry);
+  return entry.sdks;
 }
 
 /**
@@ -272,7 +305,6 @@ const options = {
           let authData: any = {};
           let apiKey = null;
           let apiSecret = null;
-          let refreshToken: string | null = null;
           let roles: string[] = [];
           let name = "";
           let homePage = "/"; // Default to root (Chat)
@@ -313,8 +345,6 @@ const options = {
           if (authData.access_token) {
             [apiKey, apiSecret] = authData.access_token.split(":");
           }
-          // Kept so refreshTokens() (actions.ts) can renew the session.
-          refreshToken = authData.refresh_token || null;
           if (authData.user) {
             name = authData.user.firstname || (email as string).split("@")[0];
             if (authData.user.role) roles = [authData.user.role];
@@ -395,10 +425,13 @@ const options = {
           // in nextjs"). Unset when there is no answer: every link shows, and
           // the server refuses off-plan calls anyway.
           let sdks: string[] | "*" | undefined;
+          let worksHere: boolean | undefined;
           if (platformAdmin) {
             sdks = "*";
           } else {
-            sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);
+            const got = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);
+            sdks = got?.sdks;
+            worksHere = got?.worksHere;
           }
 
           // Fallback / Admin Logic
@@ -448,7 +481,11 @@ const options = {
             name: name,
             apiKey: apiKey,
             apiSecret: apiSecret,
-            refreshToken: refreshToken,
+            // What renews the keys (./keep-signed-in.ts). A platform
+            // administrator's sign-in here lasts 24 hours and no longer: Ray's
+            // "Yes, 30 days" (2027-01-01) was asked about the app.
+            refreshToken: platformAdmin ? undefined : authData.refresh_token || undefined,
+            keysEnd: keysEndOf(authData.expires_at),
             homePage: homePage,
             siteName: siteName || new URL(baseUrl).hostname,
             roles: roles,
@@ -459,6 +496,7 @@ const options = {
             is_ai: is_ai,
             modules: modules,
             sdks: sdks,
+            worksHere,
             allowed_models: allowed_models,
             subscriptionPending: subscriptionPending,
             platformAdmin: platformAdmin,
@@ -480,6 +518,7 @@ const options = {
     // apps have their own.
     async signOut(message) {
       const token = "token" in message ? message.token : null;
+      await rememberSignedOut(token?.signInId); // ./signed-out.ts
       if (!token?.apiKey || !token.apiSecret || !token.siteName) return;
       const site = String(token.siteName);
       const told = platformCall("api.user.logout", undefined, {
@@ -496,8 +535,11 @@ const options = {
   },
   callbacks: {
     async jwt({ token, user }) {
-      // Sign-ins from before 2026-12-23 still carry one; nothing reads it.
-      delete token.refreshToken;
+      // Signed out already: a late answer brought the cookie back. No
+      // sign-in, and NextAuth takes the cookie away (./signed-out.ts).
+      if (!user && (await isSignedOut(token.signInId))) return null;
+      // Sign-ins from before 2026-12-23 may still carry an old one.
+      if (!token.keysEnd) delete token.refreshToken;
       // A login whose subscription call failed carries the Free defaults
       // (see authorize). Re-ask the backend here, at most once a minute, so
       // a transient outage does not leave the paid plan withheld for the
@@ -568,19 +610,25 @@ const options = {
       ) {
         token.sdksCheckedAt = Date.now();
         const site = String(token.siteName);
-        const sdks = await fetchSdks(
+        const sdks = await sdksAgain(
           site.startsWith("http") ? site : `https://${site}`,
           `token ${token.apiKey}:${token.apiSecret}`,
         );
-        if (sdks !== undefined) token.sdks = sdks;
+        if (sdks !== undefined) {
+          token.sdks = sdks.sdks;
+          token.worksHere = sdks.worksHere;
+        }
       }
       if (user) {
         token.sdksCheckedAt = Date.now();
         token.subscriptionPending = (user as any).subscriptionPending ?? false;
         token.subscriptionCheckedAt = token.subscriptionPending ? Date.now() : 0;
         token.id = user.id;
+        token.signInId = newSignInId();
         token.apiKey = (user as any).apiKey;
         token.apiSecret = (user as any).apiSecret;
+        token.keysEnd = (user as any).keysEnd;
+        token.refreshToken = token.keysEnd ? (user as any).refreshToken : undefined;
         token.roles = (user as any).roles;
         token.siteName = (user as any).siteName;
         token.isPaaS = (user as any).isPaaS;
@@ -591,6 +639,7 @@ const options = {
         token.is_ai = (user as any).is_ai;
         token.modules = (user as any).modules;
         token.sdks = (user as any).sdks;
+        token.worksHere = (user as any).worksHere;
         token.platformAdmin = (user as any).platformAdmin ?? false;
         token.allowed_models = (user as any).allowed_models;
       }
@@ -611,6 +660,7 @@ const options = {
         (session.user as any).is_ai = token.is_ai;
         (session.user as any).modules = token.modules;
         (session.user as any).sdks = token.sdks;
+        (session.user as any).worksHere = token.worksHere;
         (session.user as any).platformAdmin = token.platformAdmin;
         (session.user as any).allowed_models = token.allowed_models;
       }

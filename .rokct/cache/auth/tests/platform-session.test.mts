@@ -26,6 +26,7 @@ import { beforeEach, test } from 'node:test';
 
 const js = (code: string) => `data:text/javascript,${encodeURIComponent(code)}`;
 const STAND_INS: Record<string, string> = {
+  'next/headers': js('export const cookies = async () => new Map();'),
   'next-auth': js(`
     export class AuthError extends Error {}
     export class CredentialsSignin extends AuthError {}
@@ -44,6 +45,7 @@ const STAND_INS: Record<string, string> = {
       if (!reply) throw new PlatformGatewayError(cmd + ": not found at the platform address");
       return reply;
     }`),
+  '@/app/services/base/gateway-constants': js('export const PLATFORM_GATEWAY_PATH = "/api/v1/method/rokct.platform.api";'),
   '@/app/services/base/tenant-hosts': js(`
     export const envBaseUrl = () => process.env.ROKCT_BASE_URL;
     export const sameSite = (a, b) => a === b;`),
@@ -135,9 +137,16 @@ test('a business\'s own sign-in is as before: its role, its plan, its SDK list',
   assert.deepEqual(session.roles, ['user']);
   assert.equal(session.plan, 'Team');
   assert.deepEqual(session.sdks, ['crm']);
+  assert.equal(session.worksHere, undefined); // an older server doesn't say who works there
   assert.equal(session.homePage, '/');
-  await g.config.callbacks.jwt({ token: { ...token, sdksCheckedAt: 0 } });
+  // Ten minutes on the list is read again: once, however often the session is.
+  g.replies['api.system.my_sdks'] = { sdks: ['crm', 'erp'] };
+  const old = () => g.config.callbacks.jwt({ token: { ...token, sdksCheckedAt: 0 } });
+  for (const read of [...(await Promise.all([old(), old()])), await old()]) assert.deepEqual(read.sdks, ['crm', 'erp']);
   assert.equal(g.calls.length, 4);
+  // Somebody else's sign-in asks for its own.
+  await g.config.callbacks.jwt({ token: { ...token, apiSecret: 'another', sdksCheckedAt: 0 } });
+  assert.equal(g.calls.length, 5);
 });
 
 test('today\'s hub: a System Manager\'s sign-in is as before', async () => {
@@ -157,4 +166,15 @@ test('only a plain true counts as the platform\'s mark', async () => {
     assert.equal(session.platformAdmin, false);
     assert.deepEqual(session.roles, ['user']);
   }
+});
+
+test('a shop of a delivery business is known as somebody who does not work there', async () => {
+  g.replies['api.user.login'] = reply({ role: 'user' });
+  g.replies['tenant.api.get_subscription_details'] = { status: 'Active', modules: [] };
+  g.replies['api.system.my_sdks'] = { sdks: ['crm'], works_here: false };
+  const { session, token } = await signIn();
+  assert.equal(session.worksHere, false);
+  // The owner took them on since: the next reading of the list says so.
+  g.replies['api.system.my_sdks'] = { sdks: ['crm'], works_here: true };
+  assert.equal((await g.config.callbacks.jwt({ token: { ...token, apiSecret: 'taken-on', sdksCheckedAt: 0 } })).worksHere, true);
 });

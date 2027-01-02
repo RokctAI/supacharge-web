@@ -1,10 +1,30 @@
-## 1.20.1
+## 1.23.0
 
 * fix(login): a site without a page at /handson names where a signed-in person goes (`ROKCT_HOME_PAGE` in its next.config.mjs). On supacharge.school the sign-in and the sign-up ended on "page not found" (agent queue item 663). Every other site is unchanged. Built by Claude Duet.
 
-## 1.20.0
+## 1.22.0
 
 * fix(register): people can sign up on a site of one business (agent queue item 663). With `ROKCT_TENANT_LINK=single-tenant` the configured address is that business, not the control site, so `/register` no longer answers "Registration is not offered here." there; every other site keeps that refusal. A used email, a closed sign-up and any other refusal are shown for what they are: the server answers them with a `status_code` in the body, which read as a new account before. A sign-up left half done (the page was closed, or the code ran out) is finished at the login, which now shows the code step for a right password (a sign-up that needs no code goes on by itself; `EmailNotVerified`; components/custom/verify-email-step.tsx, new install, used by both pages). New for a home SDK's register config: a `date` field (`pastOnly` for a birth date) and `copy.terms`, one line under the button that says what signing up agrees to. Update app/(auth) and components/custom together, as the installer does. Built by Claude Duet.
+
+## 1.21.0
+
+* A sign-in on a website lasts from its last use, 30 days, as in the apps (agent queue item 1265; Ray 2027-01-01: "Each server updates kivk me out why? Will tenants get same?"). The person's keys in the sign-in cookie stop after 24 hours and nothing renewed them, so from the next day every page came back empty, for everybody. `app/(auth)/keep-signed-in.ts` gets new keys with the refresh token, which the sealed cookie now holds too, before they stop; `middleware.ts` runs it and hands the page being opened the new ones. Only the server's own no ends a sign-in (signed out, a new password, a person taken off), and the person then comes to the sign-in page. A server that restarts ends nobody's. A platform administrator's sign-in gets no renewal here: it ends after 24 hours as its keys always did, and now says so with the sign-in page. Somebody who is signed in already stays in until their keys stop, and has the new way from the next sign-in. `middleware.ts` runs in the site's own server (`runtime: "nodejs"`). Built by Claude Duet.
+
+## 1.20.1
+
+* Signing out holds, whatever page is still on its way (agent queue items 1245, 1178 and 1257). NextAuth writes the sign-in cookie again on every answer, so a page that was asked for before "Sign out" and answered after it put the cookie back: the person saw their panel once more. Its keys were dead by then, so it held nothing of the business. Each sign-in now has a number of its own in its sealed cookie, signing out leaves that number in a second cookie (`app/(auth)/signed-out.ts`), and a sign-in cookie with that number counts as signed out and is taken away. Somebody who is signed in already gets this with their next sign-in. Built by Claude Duet.
+
+## 1.20.0
+
+* The session says whether the signed-in person works at the business (`session.user.worksHere`, from `works_here` of `api.system.my_sdks`): false for a customer, a shop or a driver of a delivery business, missing with an older server. usesticks.com shows them no menu and no figures of that business (agent's web part 1.58.0; Ray 2027-01-01: "Tenant would just have access to sticks but it's merchant wont"). Built by Claude Duet.
+
+## 1.19.4
+
+* The sign-in no longer reads the server's refresh token out of its answer: nothing on a website kept or used it (agent queue item 586). Built by Claude Duet.
+
+## 1.19.3
+
+* A site that takes no new accounts shows no "Sign up" on its sign-in page: the link only led back to that page. Built by Claude Duet.
 
 ## 1.19.2
 
@@ -15,6 +35,10 @@
 * The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
 
 ## Unreleased
+
+* feat(login): the page a new person's link opens, /join (agent queue item 514; Ray 2026-12-23: "Yes"). The owner of a business adds somebody by email; the link shows the business and the email, asks for a name and a password, and signs them in. It works once, for 7 days. The calls are in app/(auth)/invite.ts, the steps in app/(auth)/join/use-join.ts, and a home SDK may install its own join-view.tsx. New words auth.join_* (English, Afrikaans). Needs core's half (api.user.invite, api.user.accept_invite) first. Version left for the coordinator to set. Built by Claude Duet.
+
+* fix(session): a signed-in page no longer waits several times for the same answer (Ray 2026-12-23: "opening each page kinda slow"). From ten minutes after the sign-in every read of the session asked `api.system.my_sdks` again, because a page can't renew the cookie; the frame, the page and each call to the server read it. The list is now asked for once in ten minutes per sign-in, and one that doesn't come once a minute. Built by Claude Duet.
 
 * fix(login): the second, unused way to sign in is gone (agent queue item 512). It signed in at the old server's own address and asked for the plan (`control:get_my_subscription`) with a GET, which the server always refuses. Nothing reached it: every sign-in goes through the gateway and reads its plan with `tenant.api.get_subscription_details`, as before. Built by Claude Duet.
 
