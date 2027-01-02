@@ -95,7 +95,10 @@ export async function fetchLmsNavLinks(): Promise<LmsNavLink[]> {
     label: "Payments",
     description: "Who paid, and giving a payment back when it was our fault",
   };
-  if (role === "user") return (await ConsentService.partner())?.runs_school ? [payments, plan] : [plan];
+  // The school's owner signs in as "Business Admin" (core app_roles_for), or as "seller" with a shop: the server says it.
+  if (!INSTRUCTOR_NAV_ROLES.includes(role) && role !== "partner") {
+    return (await ConsentService.partner())?.runs_school ? [payments, plan] : [plan];
+  }
   const links: LmsNavLink[] = [
     plan,
     {
