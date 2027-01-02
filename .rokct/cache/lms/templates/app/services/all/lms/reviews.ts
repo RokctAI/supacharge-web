@@ -26,6 +26,7 @@ interface RlmsReviews {
   average: number | null;
   has_reviewed: boolean;
   can_review: boolean;
+  open?: boolean;
   reviews: {
     name: string;
     rating: number;
@@ -42,6 +43,19 @@ export class ReviewService extends BaseService {
       (await this.call("api.lms.course_reviews", { course: courseName })) ??
       null
     );
+  }
+
+  /**
+   * Whether learners may write what other learners read: reviews and
+   * discussions. The server says so, and only a plain yes counts.
+   */
+  static async classTalkOpen(courseName: string): Promise<boolean> {
+    try {
+      return (await this.read(courseName))?.open === true;
+    } catch (error) {
+      console.error("ReviewService.classTalkOpen error:", error);
+      return false;
+    }
   }
 
   /**

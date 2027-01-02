@@ -29,6 +29,7 @@ import {
   signIn,
   auth,
   SignInUnanswered,
+  EmailNotVerified,
   TwoFactorCodeRejected,
   TwoFactorRequired,
 } from "./auth";
@@ -59,6 +60,8 @@ export type ActionState = {
   unanswered?: boolean;
   /** With `verify_email`: the site the account was created on, for the code step. */
   siteName?: string | null;
+  /** With `success` after a sign-up: the new account is signed in, so the page moves on by itself. */
+  signedIn?: boolean;
   /** With `payment`: the hosted checkout the page posts the visitor to. */
   payment?: { url: string; fields: Record<string, string> };
   /**
@@ -107,6 +110,13 @@ export async function login(
     }
     if (error instanceof SignInUnanswered) {
       return { status: "failed", unanswered: true, error: saidUnanswered(error) };
+    }
+    if (error instanceof EmailNotVerified) {
+      // A sign-in page that has the code step asks for it (`email_code_step`);
+      // any other says why in its own error line.
+      return formData.get("email_code_step")
+        ? { status: "verify_email", siteName: error.siteName }
+        : { status: "failed", error: "This account still needs the code we emailed when it was made." };
     }
     if (error instanceof AuthError) {
       switch (error.type) {
@@ -239,6 +249,7 @@ export async function register(
       loadTenantLink,
     );
 
+    let signedIn = false;
     if (outcome.signIn) {
       try {
         await signIn("credentials", {
@@ -251,6 +262,7 @@ export async function register(
           is_paas: "true",
           redirect: false,
         });
+        signedIn = true;
       } catch (loginError) {
         // The account exists but the site will not sign it in until the
         // emailed code is entered: hand the page its code step.
@@ -266,7 +278,7 @@ export async function register(
         console.warn("Auto-login failed:", loginError);
       }
     }
-    return { status: "success", error: outcome.message };
+    return { status: "success", error: outcome.message, ...(signedIn ? { signedIn } : {}) };
   } catch (error) {
     console.error("Registration Error:", error);
     return { status: "failed", error: "Could not create user." };

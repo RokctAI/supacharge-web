@@ -28,7 +28,7 @@ export function UpcomingEvents({ liveClasses, evals }: UpcomingEventsProps) {
     <section className="grid md:grid-cols-2 gap-8">
       {/* Upcoming Live Classes */}
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <h2 className="text-lg font-semibold text-foreground mb-4">
           {t("lms.upcoming_live_classes")}
         </h2>
         {liveClasses && liveClasses.length > 0 ? (
@@ -36,13 +36,13 @@ export function UpcomingEvents({ liveClasses, evals }: UpcomingEventsProps) {
             {liveClasses.map((cls: any) => (
               <div
                 key={cls.name}
-                className="border rounded-lg p-4 bg-white shadow-sm"
+                className="border rounded-lg p-4 bg-card shadow-sm"
               >
-                <h3 className="font-medium text-gray-900 mb-2">{cls.title}</h3>
-                <p className="text-sm text-gray-500 mb-4 line-clamp-2">
+                <h3 className="font-medium text-foreground mb-2">{cls.title}</h3>
+                <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                   {cls.description}
                 </p>
-                <div className="space-y-2 text-xs text-gray-600">
+                <div className="space-y-2 text-xs text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <RiCalendarLine className="w-4 h-4" />
                     {cls.date}
@@ -74,7 +74,7 @@ export function UpcomingEvents({ liveClasses, evals }: UpcomingEventsProps) {
             ))}
           </div>
         ) : (
-          <div className="text-sm text-gray-500 italic">
+          <div className="text-sm text-muted-foreground italic">
             {t("lms.no_upcoming_live_classes")}
           </div>
         )}
@@ -82,7 +82,7 @@ export function UpcomingEvents({ liveClasses, evals }: UpcomingEventsProps) {
 
       {/* Upcoming Evaluations */}
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <h2 className="text-lg font-semibold text-foreground mb-4">
           {t("lms.evaluations")}
         </h2>
         {evals && evals.length > 0 ? (
@@ -90,12 +90,12 @@ export function UpcomingEvents({ liveClasses, evals }: UpcomingEventsProps) {
             {evals.map((ev: any) => (
               <div
                 key={ev.name}
-                className="border rounded-lg p-4 bg-white shadow-sm"
+                className="border rounded-lg p-4 bg-card shadow-sm"
               >
-                <h3 className="font-medium text-gray-900 mb-2">
+                <h3 className="font-medium text-foreground mb-2">
                   {ev.course_title}
                 </h3>
-                <div className="space-y-2 text-xs text-gray-600">
+                <div className="space-y-2 text-xs text-muted-foreground">
                   <div className="flex items-center gap-2">
                     <RiCalendarLine className="w-4 h-4" />
                     {ev.date}
@@ -135,7 +135,7 @@ export function UpcomingEvents({ liveClasses, evals }: UpcomingEventsProps) {
             ))}
           </div>
         ) : (
-          <div className="text-sm text-gray-500 italic">
+          <div className="text-sm text-muted-foreground italic">
             Nothing waiting on a tutor. Ask a homework question in the app and
             it shows here while a tutor evaluates it.
           </div>

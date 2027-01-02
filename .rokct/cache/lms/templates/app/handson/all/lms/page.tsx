@@ -14,6 +14,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { redirect } from "next/navigation";
+
+import { fetchLearnerState } from "@/app/actions/handson/all/lms/consent/actions";
 import {
   fetchUserInfo,
   fetchStreakInfo,
@@ -31,6 +34,8 @@ import { UpcomingEvents } from "./dashboard/upcoming-events";
 import { QuickLinks } from "./dashboard/quick-links";
 
 export default async function LmsDashboardPage() {
+  // A parent has no lessons of their own: their children are their home.
+  if ((await fetchLearnerState()) === "parent") redirect("/handson/all/lms/children");
   const [user, courses, batches, liveClasses, evals, streak, navLinks] =
     await Promise.all([
       fetchUserInfo(),

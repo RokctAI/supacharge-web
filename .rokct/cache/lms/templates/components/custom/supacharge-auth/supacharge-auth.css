@@ -74,3 +74,7 @@ html.light .sa-root .sa-card{
 .sa-root .sa-card button[type="submit"]:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .sa-root .sa-card .text-primary{color:var(--sc-primary)}
 .sa-root .sa-card .text-primary:hover{color:var(--sc-ink)}
+
+/* a date box draws its calendar for the page it sits on */
+.sa-root .sa-card input[type="date"]{color-scheme:dark}
+html.light .sa-root .sa-card input[type="date"]{color-scheme:light}

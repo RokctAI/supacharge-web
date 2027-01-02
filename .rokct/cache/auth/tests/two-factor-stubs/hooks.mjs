@@ -24,6 +24,7 @@ const STUBS = {
   "next/headers": "next-headers.mjs",
   "@/app/services/base/platform-gateway": "platform-gateway.mjs",
   "@/app/services/base/tenant-host-control": "tenant-host-control.mjs",
+  "@/app/services/base/gateway-constants": "gateway-constants.mjs",
   "@/app/services/base/tenant-hosts": "tenant-hosts.mjs",
   "./auth.config": "auth-config.mjs",
   "./tenant-link": "tenant-link.mjs",
@@ -35,7 +36,12 @@ const STUBS = {
 // signed-in-pages.test.mts runs the real auth.config.ts with these.
 STUBS["@/components/custom/nav/sdk-access"] = "sdk-access.mjs";
 STUBS["@/app/config/compose"] = "compose.mjs";
-const STAGED = new Set(["./auth", "./actions", "./two-factor", "./account-email", "./password-reset", "./invite", "./tenant-link-one-site", "./tenant-link-single", "./return-to"]);
+// signing-up.test.mts runs the real sign-up: its provisioner, and the one that is used when no SDK brings its own.
+if (process.env.REAL_REGISTER) {
+  for (const name of ["./register-provision", "./register-provision-default", "./register-link", "./signup-source"]) delete STUBS[name];
+}
+const STAGED = new Set(["./auth", "./actions", "./two-factor", "./account-email", "./password-reset", "./invite", "./tenant-link-one-site", "./tenant-link-single", "./return-to", "./signed-out", "./keep-signed-in",
+  "./register-provision", "./register-provision-default", "./register-link", "./signup-source"]);
 
 export async function resolve(specifier, context, next) {
   if (STUBS[specifier]) {

@@ -14,4 +14,4 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-export const AI_FIRST = true;
+export const AI_FIRST = !process.env.NO_CHAT; // home-page.test.mts is a site without the chat

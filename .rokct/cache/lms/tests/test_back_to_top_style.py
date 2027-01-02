@@ -101,6 +101,10 @@ class BackToTopStyleTest(unittest.TestCase):
         self.assertLessEqual(head_h, 8, "smaller than base's 22x11 head")
         self.assertLessEqual(px("tail") + px("neck") + head_h, 40, "the arrow's ink stays small")
         self.assertIn("opacity: 0.8;", css)
+        # Hidden is hidden: an opacity said of the button at all times outranks base's `opacity-0`.
+        for rule in css.split("}"):
+            if "opacity:" in rule:
+                self.assertIn('[data-back-to-top="shown"]', rule.rsplit("*/", 1)[-1])
         self.assertGreater(px("tail"), px("neck"), "the line starts at the bottom; a short run after the label")
         # Top to bottom: head (0), neck (1), label (2), tail (3).
         for part, n in ((" > svg", 0), ("::before", 1), (" > span", 2), ("::after", 3)):

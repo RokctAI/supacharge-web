@@ -17,8 +17,9 @@
 import { BaseService } from "@/app/services/common/base";
 import { getCurrentSession } from "@/app/(auth)/actions";
 import {
+  OwnDetails,
+  OwnDetailsInput,
   UserProfile,
-  LMSCertificate,
   UserStreak,
 } from "@/app/actions/handson/all/lms/user/types";
 
@@ -49,29 +50,6 @@ export class UserService extends BaseService {
   }
 
   /**
-   * True when the signed-in user holds any of `roles` (a Has Role read
-   * on their own user). Drives which LMS links the dashboard shows; the
-   * pages behind them still enforce their own rules on the server.
-   */
-  static async hasAnyRole(roles: string[]): Promise<boolean> {
-    try {
-      const session = await getCurrentSession();
-      const email = (session?.user as { email?: string | null } | undefined)
-        ?.email;
-      if (!email) return false;
-      const rows = await this.getList("Has Role", {
-        filters: { parent: email, role: ["in", roles] },
-        fields: ["role"],
-        limit_page_length: 1,
-      });
-      return Array.isArray(rows) && rows.length > 0;
-    } catch (error) {
-      console.error("UserService.hasAnyRole error:", error);
-      return false;
-    }
-  }
-
-  /**
    * Get user streak info.
    */
   static async getStreakInfo(): Promise<UserStreak | null> {
@@ -92,45 +70,27 @@ export class UserService extends BaseService {
     }
   }
 
-  /**
-   * Get user profile details
-   */
-  static async getProfile() {
-    return await this.call("frappe.client.get", {
-      doctype: "User",
-      name: "me", // 'me' maps to current user in Frappe
-    });
+  /** The person's own details. */
+  static async getProfile(): Promise<OwnDetails | null> {
+    return detailsOf(await this.call("api.user.get_user_profile"));
   }
 
-  /**
-   * Update user profile
-   */
-  static async updateProfile(data: any) {
-    return await this.call("frappe.client.save", {
-      doc: {
-        doctype: "User",
-        name: "me",
-        ...data,
-      },
-    });
+  /** Saves the person's own details, and answers them as the server keeps them. */
+  static async updateProfile(details: OwnDetailsInput): Promise<OwnDetails | null> {
+    return detailsOf(
+      await this.call("api.user.update_user_profile", { profile_data: details }),
+    );
   }
+}
 
-  /**
-   * Get user certificates
-   */
-  static async getCertificates(): Promise<LMSCertificate[]> {
-    return await this.getList("LMS Certificate", {
-      filters: {
-        member: "me",
-      },
-      fields: [
-        "name",
-        "course",
-        "course_title",
-        "creation",
-        "certificate_link",
-      ],
-      order_by: "creation desc",
-    });
-  }
+function detailsOf(answer: unknown): OwnDetails | null {
+  const row = (answer as { data?: Record<string, string | null> } | null)?.data;
+  if (!row?.email) return null;
+  return {
+    email: row.email,
+    first_name: row.firstname ?? "",
+    last_name: row.lastname ?? "",
+    location: row.location ?? "",
+    picture: row.img ?? undefined,
+  };
 }

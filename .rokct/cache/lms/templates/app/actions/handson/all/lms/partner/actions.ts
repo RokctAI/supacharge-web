@@ -57,9 +57,12 @@ export async function partnerSignupAction(
     });
     return { success: true, data };
   } catch (error) {
+    // The failure names our own call, which says nothing to a visitor.
+    console.error("[lms] partner signup failed:", error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : String(error),
+      error:
+        "We could not create your account. If you already have one with this email, sign in instead. Otherwise please try again later.",
     };
   }
 }

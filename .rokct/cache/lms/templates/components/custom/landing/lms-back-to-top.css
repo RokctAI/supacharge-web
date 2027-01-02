@@ -45,13 +45,18 @@ button[data-back-to-top-shape="text-arrow"] {
   --sc-btt-neck: 6px;
   --sc-btt-break: 5px;
   gap: 0;
+}
+
+/* Only while it is shown: said of the button itself, this outranked base's `opacity-0`, and the arrow stood on every page
+   from the start, over whatever lay under it. */
+button[data-back-to-top-shape="text-arrow"][data-back-to-top="shown"] {
   opacity: 0.8;
 }
 
 /* 1.42.1 (Ray: smaller and lighter): a 2px line into a 14x8 point, a
    shorter run, and the arrow at 80% ink until hovered or focused. */
-button[data-back-to-top-shape="text-arrow"]:hover,
-button[data-back-to-top-shape="text-arrow"]:focus-visible {
+button[data-back-to-top-shape="text-arrow"][data-back-to-top="shown"]:hover,
+button[data-back-to-top-shape="text-arrow"][data-back-to-top="shown"]:focus-visible {
   opacity: 1;
 }
 

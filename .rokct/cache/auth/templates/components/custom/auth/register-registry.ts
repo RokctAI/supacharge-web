@@ -64,7 +64,17 @@ export interface RegisterCopy {
   signInPrompt?: string;
   /** The sign-in link's label. */
   signInLabel?: string;
+  /**
+   * The line under the submit button that says what signing up agrees to, as
+   * the Dart register page has it ("By creating an account you agree to the
+   * Terms"). None by default: a home SDK that sends an acceptance with the
+   * sign-up says so here.
+   */
+  terms?: { text: string; label: string; href: string };
 }
+
+/** The copy with every word filled; only the terms line may be left out. */
+export type ResolvedRegisterCopy = Required<Omit<RegisterCopy, "terms">> & Pick<RegisterCopy, "terms">;
 
 export interface RegisterFieldOption {
   value: string;
@@ -90,6 +100,7 @@ export interface RegisterField {
     | "tel"
     | "url"
     | "number"
+    | "date"
     | "select"
     | "checkbox"
     | "cards"
@@ -102,6 +113,8 @@ export interface RegisterField {
   autoComplete?: string;
   /** One line under the control. */
   hint?: string;
+  /** With `date`: no day after today can be picked (a birth date). */
+  pastOnly?: boolean;
   /** The choices of a `select`, when known up front. */
   options?: RegisterFieldOption[];
   /** The choices of a `select`, fetched after mount (a catalogue the home SDK reads from its backend). */
@@ -201,7 +214,7 @@ export const APP_ROLE_FIELD: RegisterField = {
   fromQuery: "role",
 };
 
-export const DEFAULT_REGISTER_CONFIG: Readonly<Required<Pick<RegisterConfig, "enabled" | "fields" | "steps">> & { copy: Required<RegisterCopy> }> = {
+export const DEFAULT_REGISTER_CONFIG: Readonly<Required<Pick<RegisterConfig, "enabled" | "fields" | "steps">> & { copy: ResolvedRegisterCopy }> = {
   enabled: true,
   copy: {
     title: "Create account",
@@ -217,7 +230,7 @@ export const DEFAULT_REGISTER_CONFIG: Readonly<Required<Pick<RegisterConfig, "en
 /** A config with every optional part filled from the default. */
 export interface ResolvedRegisterConfig {
   enabled: boolean;
-  copy: Required<RegisterCopy>;
+  copy: ResolvedRegisterCopy;
   fields: RegisterField[];
   steps: RegisterStep[];
 }

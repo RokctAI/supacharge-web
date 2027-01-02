@@ -35,8 +35,8 @@ export default async function CoursesPage() {
       <h1 className="text-3xl font-bold mb-8">{t("lms.subjects")}</h1>
 
       {courses.length === 0 ? (
-        <div className="text-center py-20 bg-gray-50 rounded-lg">
-          <p className="text-xl text-gray-500">
+        <div className="text-center py-20 bg-muted rounded-lg">
+          <p className="text-xl text-muted-foreground">
             {t("lms.no_subjects_published_yet")}
           </p>
         </div>
@@ -72,7 +72,7 @@ export default async function CoursesPage() {
                     {course.tags.slice(0, 3).map((tag: string) => (
                       <span
                         key={tag}
-                        className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full"
+                        className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded-full"
                       >
                         {tag}
                       </span>

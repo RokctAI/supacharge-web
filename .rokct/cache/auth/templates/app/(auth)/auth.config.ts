@@ -20,6 +20,8 @@ import { AI_FIRST } from "@/app/config/compose";
 import { routeAllowed } from "@/components/custom/nav/sdk-access";
 
 import { RETURN_TO_PARAM, safeReturnPath, withReturnPath } from "./return-to";
+import { keepSignedIn } from "./keep-signed-in";
+import { isSignedOut } from "./signed-out";
 
 /**
  * Where a signed-in person starts, on a site whose own front page stays the
@@ -27,6 +29,13 @@ import { RETURN_TO_PARAM, safeReturnPath, withReturnPath } from "./return-to";
  * Unset: / sends them on by role, as before.
  */
 const SIGNED_IN_HOME = safeReturnPath(process.env.ROKCT_SIGNED_IN_HOME);
+
+/**
+ * Where a signed-in person goes when the site has no chat: /handson, or the
+ * page the site names in next.config.mjs because it has none at /handson
+ * (supacharge.school: its lessons).
+ */
+const HOME_PAGE = safeReturnPath(process.env.ROKCT_HOME_PAGE) ?? "/handson";
 
 /** Who the /admin pages are for: the roles the server answers their calls to. */
 const ADMIN_ROLES = ["admin", "System Manager", "Administrator"];
@@ -48,6 +57,12 @@ export const authConfig = {
     // while this file is also used in non-Node.js environments
   ],
   callbacks: {
+    // The middleware renews the sign-in cookie on every answer, so it is the
+    // one that must not renew a sign-in that was signed out (./signed-out.ts),
+    // and the one that gets new keys before they stop (./keep-signed-in.ts).
+    async jwt({ token }) {
+      return (await isSignedOut(token.signInId)) ? null : keepSignedIn(token);
+    },
     // The middleware reads the session through this config alone, not through
     // auth.ts, so what authorized() below needs is copied here. Only for a
     // platform administrator (queue item 273): anyone else's is as before.
@@ -92,7 +107,7 @@ export const authConfig = {
       // by its address either (the menus leave it out, and the server refuses
       // its calls).
       if (isOnHandsOn && !routeAllowed((auth?.user as any)?.sdks, nextUrl.pathname)) {
-        return Response.redirect(new URL("/handson", nextUrl));
+        return Response.redirect(new URL(HOME_PAGE, nextUrl));
       }
 
       // The /admin pages open for an administrator only (queue item 584). The
@@ -116,7 +131,7 @@ export const authConfig = {
 
       // One site: a platform administrator's home is the hub's control pages.
       if ((auth?.user as any)?.platformAdmin && nextUrl.pathname === "/") {
-        return Response.redirect(new URL((auth?.user as any).homePage || "/handson", nextUrl));
+        return Response.redirect(new URL((auth?.user as any).homePage || HOME_PAGE, nextUrl));
       }
 
       if (isLoggedIn) {
@@ -155,9 +170,9 @@ export const authConfig = {
           }
 
           // Compose-time gate: without the agent SDK the root chat surface
-          // does not exist, so non-PaaS users' post-login home is /handson.
+          // does not exist, so non-PaaS users' post-login home is HOME_PAGE.
           if (!AI_FIRST && nextUrl.pathname === "/") {
-            return Response.redirect(new URL("/handson", nextUrl));
+            return Response.redirect(new URL(HOME_PAGE, nextUrl));
           }
 
           // If they are on root, let them stay there (Chat)

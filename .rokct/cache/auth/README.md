@@ -121,7 +121,7 @@ interface RegisterConfig {
 interface RegisterField {
   name: string; label: string;
   type?: "text" | "email" | "password" | "tel" | "url" | "number"
-       | "select" | "checkbox" | "hidden";
+       | "select" | "checkbox" | "cards" | "date" | "hidden";
   placeholder?: string; required?: boolean; defaultValue?: string;
   fromQuery?: string;         // prefill from this query parameter of /register
   autoComplete?: string; hint?: string;

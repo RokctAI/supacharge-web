@@ -34,12 +34,12 @@ export function MyCourses({ courses }: MyCoursesProps) {
   return (
     <section>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-lg font-semibold text-foreground">
           {courses.length > 0 ? "My Subjects" : "Our Popular Subjects"}
         </h2>
         <Link
           href="/handson/all/lms/courses"
-          className="text-sm text-gray-500 hover:text-gray-900 flex items-center gap-1"
+          className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1"
         >
           {t("lms.see_all")} <RiArrowRightLine className="w-3 h-3" />
         </Link>
@@ -72,7 +72,7 @@ export function MyCourses({ courses }: MyCoursesProps) {
                     {course.short_introduction}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="p-4 pt-0 text-xs text-gray-500 flex justify-between">
+                <CardContent className="p-4 pt-0 text-xs text-muted-foreground flex justify-between">
                   <span>{course.lesson_count || 0} Lessons</span>
                   <span className="capitalize">
                     {course.level || "Beginner"}
@@ -83,7 +83,7 @@ export function MyCourses({ courses }: MyCoursesProps) {
           ))}
         </div>
       ) : (
-        <div className="bg-gray-50 rounded-lg p-8 text-center text-gray-500">
+        <div className="bg-muted rounded-lg p-8 text-center text-muted-foreground">
           {t("lms.you_are_not_enrolled_in_any_subjects_yet")}
           <div className="mt-4">
             <Button asChild>

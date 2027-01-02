@@ -22,7 +22,8 @@ export class JobService extends BaseService {
    * Get list of Job Opportunities (Native LMS)
    */
   static async getJobs(): Promise<JobOpening[]> {
-    return await this.getList("Job Opportunity", {
+    // Somebody who may not read the job board has no jobs to see; that is no fault to report to them.
+    const jobs = this.getList("Job Opportunity", {
       fields: [
         "name",
         "job_title",
@@ -36,6 +37,10 @@ export class JobService extends BaseService {
         status: "Open",
       },
       order_by: "creation desc",
+    });
+    return await jobs.catch((err) => {
+      if (err?.response?.status === 403) return [];
+      throw err;
     });
   }
 

@@ -17,6 +17,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchCourseByName } from "@/app/actions/handson/all/lms/courses/actions";
+import { fetchClassTalkOpen } from "@/app/actions/handson/all/lms/reviews/actions";
 import { fetchUserInfo } from "@/app/actions/handson/all/lms/user/actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -34,9 +35,10 @@ interface PageProps {
 export default async function CourseDetailPage({ params }: PageProps) {
   const { courseName: rawCourseName } = await params;
   const courseName = decodeURIComponent(rawCourseName);
-  const [course, userInfo] = await Promise.all([
+  const [course, userInfo, classTalk] = await Promise.all([
     fetchCourseByName(courseName),
     fetchUserInfo(),
+    fetchClassTalkOpen(courseName),
   ]);
 
   if (!course) {
@@ -65,7 +67,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
           )}
           <div className="flex-1 space-y-4">
             <h1 className="text-4xl font-bold">{course.title}</h1>
-            <p className="text-xl text-gray-600">{course.short_introduction}</p>
+            <p className="text-xl text-muted-foreground">{course.short_introduction}</p>
 
             <div className="flex items-center gap-4 mt-4">
               <Button size="lg" className="px-8">
@@ -84,7 +86,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
           <section>
             <h2 className="text-2xl font-semibold mb-4">{t("lms.about_this_subject")}</h2>
             <div
-              className="prose max-w-none text-gray-700"
+              className="prose max-w-none text-foreground dark:prose-invert"
               dangerouslySetInnerHTML={{ __html: course.description }}
             ></div>
           </section>
@@ -99,7 +101,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                     key={inst.name}
                     className="flex items-center gap-4 p-4 border rounded-lg"
                   >
-                    <div className="h-12 w-12 rounded-full overflow-hidden bg-gray-200">
+                    <div className="h-12 w-12 rounded-full overflow-hidden bg-muted">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {inst.image ? (
                         <img src={inst.image} alt={inst.full_name} />
@@ -119,16 +121,19 @@ export default async function CourseDetailPage({ params }: PageProps) {
             </section>
           )}
 
-          <Separator />
-
-          {/* Reviews Section */}
-          <Reviews
-            courseName={courseName}
-            currentUser={userInfo?.email || ""}
-          />
+          {/* What learners write for each other: only once the server opens it. */}
+          {classTalk && (
+            <>
+              <Separator />
+              <Reviews
+                courseName={courseName}
+                currentUser={userInfo?.email || ""}
+              />
+            </>
+          )}
 
           {/* Course-wide discussion: enrolled learners only (the server checks). */}
-          {course.is_enrolled && (
+          {classTalk && course.is_enrolled && (
             <>
               <Separator />
               <Discussions doctype="LMS Course" docname={courseName} />
@@ -137,21 +142,21 @@ export default async function CourseDetailPage({ params }: PageProps) {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-gray-50 p-6 rounded-lg border">
+          <div className="bg-muted p-6 rounded-lg border">
             <h3 className="font-semibold text-lg mb-4">{t("lms.subject_features")}</h3>
             <ul className="space-y-2 text-sm">
               <li className="flex justify-between">
-                <span className="text-gray-600">{t("lms.duration")}</span>
+                <span className="text-muted-foreground">{t("lms.duration")}</span>
                 <span className="font-medium">
                   {course.duration || "Self-paced"}
                 </span>
               </li>
               <li className="flex justify-between">
-                <span className="text-gray-600">{t("lms.lectures")}</span>
+                <span className="text-muted-foreground">{t("lms.lectures")}</span>
                 <span className="font-medium">{course.lesson_count || 0}</span>
               </li>
               <li className="flex justify-between">
-                <span className="text-gray-600">{t("lms.level")}</span>
+                <span className="text-muted-foreground">{t("lms.level")}</span>
                 <span className="font-medium text-capitalize">
                   {course.level || "All Levels"}
                 </span>

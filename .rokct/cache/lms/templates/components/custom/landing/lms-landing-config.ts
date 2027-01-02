@@ -45,6 +45,7 @@
 // `[[PLACEHOLDER]]` token, never a guess: `LMS_LANDING_PLACEHOLDERS` lists
 // them so a host can find every one.
 
+import { mathsFirst } from "@/components/custom/landing/lms-maths-first";
 import { OPENING_SOON, SOON_LINKS, SOON_SECTIONS } from "@/components/custom/landing/lms-opening-soon";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { RiBookOpenLine, RiCalendarScheduleLine, RiClipboardLine, RiBookShelfLine, RiTrophyLine, RiUserLine, RiGroupLine, RiWallet3Line } from "@remixicon/react";
@@ -206,6 +207,8 @@ export interface Subject {
    * (Ray, 2026-10-09: "cards for grade4-6 subjects dont have tutors").
    */
   tutors?: [string, string];
+  /** On its way inside a live phase: the card wears base_sdk's pill beside its name and names no duo. */
+  badge?: LandingNavBadge;
   /**
    * The one tutor of a subject taught solo (1.36.22): kids mode, Grades R
    * to 3, where one tutor takes every round (assistants roster
@@ -615,8 +618,13 @@ export interface PricingConfig {
     select: (plan: string) => string;
     perMonth: string;
     perYear: string;
-    /** The period on a one-off plan (the Holiday Programme), as the app's plan card puts it: "R449 . once off". */
+    /** The period on a ticket, as the app's card puts it: "R449 . once off". */
     onceOff: string;
+    /** What is bought once is a ticket, never a plan (Ray, 2026-12-23): the badge, the heading, the line and the button. */
+    ticket: string;
+    tickets: string;
+    ticketsBlurb: string;
+    buyTicket: string;
     /** Front CTA on a plan card; flips it to the features. */
     seeIncluded: string;
     /** Heading over the feature list on the back. */
@@ -868,8 +876,8 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
         text: "Sessions run on a schedule. Join before the doors lock; if you miss one, the recording lands in your library tomorrow.",
       },
       {
-        title: "Skip only if you can prove it",
-        text: "Tap Skip and a quick check follows. Score well and you skip freely; score poorly and you see exactly why the session is worth attending.",
+        title: "Skip, after a few questions",
+        text: "Tap Skip and a few questions follow. They show you what you know already, and your accountability partner sees what you chose.",
       },
     ],
   },
@@ -1476,19 +1484,16 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
     weeklyHeading: "Every Sunday, a weekly report",
     weekly: [
       "Sessions scheduled, attended and skipped - with or without the quick check",
-      "Performance per topic, and the change since last week",
+      "Performance per topic",
       "Engagement rate - questions answered versus skipped",
       "Data used this month",
     ],
-    alertsHeading: "Instant alerts",
+    alertsHeading: "An alert straight away",
     alerts: [
       "A session was skipped",
-      "The app locked after unanswered questions",
-      "A score dropped significantly",
-      "A milestone was reached",
     ],
     boundary:
-      "A partner can see everything and control nothing. No locking, no forcing sessions - the student stays in charge of their own learning.",
+      "A partner sees how it goes and forces nothing: no locking, no forced sessions. Only under 18 does a parent or guardian first say yes.",
     sponsors: {
       heading: "Reports built for sponsors",
       text: "Sponsors get cohort-level outcomes - attendance, progress and impact in one report.",
@@ -1506,7 +1511,7 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
     },
     cta: {
       label: "Link a student in seconds",
-      sub: "Students share a six-digit pairing code; the partner enters it and they are linked.",
+      sub: "The student types your email address. We send you six numbers; type them in and you are linked.",
     },
   },
 
@@ -1521,6 +1526,10 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       perMonth: "/month",
       perYear: "/year",
       onceOff: "· once off",
+      ticket: "Ticket",
+      tickets: "Or buy a ticket.",
+      ticketsBlurb: "Bought once, without a plan. Nothing renews. A ticket isn't refunded.",
+      buyTicket: "Buy this ticket",
       seeIncluded: "See what's included",
       included: "What's included",
       mostPopular: "Most popular",
@@ -1556,12 +1565,12 @@ export const LMS_LANDING_CONFIG: LmsLandingConfig = {
       {
         question: "Can I skip a session I already understand?",
         answer:
-          "Yes. Tap Skip and a quick check follows. Score well and you skip freely; score poorly and the app shows you exactly why the session is worth attending. Either way, your accountability partner can see what you chose.",
+          "Yes. Tap Skip and a few questions follow, so you see what you know already. Your accountability partner can see what you chose.",
       },
       {
         question: "What does an accountability partner see?",
         answer:
-          "A weekly report every Sunday - sessions attended and skipped, performance per topic, engagement and data used - plus instant alerts. They can see everything and control nothing.",
+          "A weekly report - sessions attended and skipped, performance per topic, engagement and data used - and an alert when a session is skipped. By email on Sundays too, if they switch that on.",
       },
       {
         question: "Where do I get it?",
@@ -1606,6 +1615,8 @@ if (OPENING_SOON) {
   Object.assign(LMS_LANDING_CONFIG, SOON_SECTIONS);
   if (LMS_LANDING_CONFIG.footer) LMS_LANDING_CONFIG.footer.links = SOON_LINKS;
   LMS_SHOWN_APPS.length = 0;
+} else {
+  Object.assign(LMS_LANDING_CONFIG, mathsFirst(LMS_LANDING_CONFIG));
 }
 
 /** The label every sign-up call to action on the page uses. */

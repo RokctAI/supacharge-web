@@ -32,6 +32,11 @@ export async function fetchCourseReviews(courseName: string) {
   return await ReviewService.getReviews(courseName);
 }
 
+export async function fetchClassTalkOpen(courseName: string) {
+  if (!(await verifyLmsRole())) return false;
+  return await ReviewService.classTalkOpen(courseName);
+}
+
 export async function checkReviewStatus(courseName: string, user: string) {
   if (!(await verifyLmsRole())) return false;
   return await ReviewService.hasReviewed(courseName, user);

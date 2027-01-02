@@ -102,6 +102,7 @@ components/ui/tooltip.tsx
 /app/(auth)/register/register-view.tsx
 /app/(auth)/return-to.ts
 /app/(auth)/signup-source.ts
+/app/(auth)/supacharge-register-provision.ts
 /app/(auth)/tenant-host.ts
 /app/(auth)/tenant-link-database.ts
 /app/(auth)/tenant-link-one-site.ts
@@ -125,6 +126,8 @@ components/ui/tooltip.tsx
 /app/actions/handson/all/lms/calendar/types.ts
 /app/actions/handson/all/lms/children/actions.ts
 /app/actions/handson/all/lms/children/types.ts
+/app/actions/handson/all/lms/consent/actions.ts
+/app/actions/handson/all/lms/consent/types.ts
 /app/actions/handson/all/lms/courses/actions.ts
 /app/actions/handson/all/lms/courses/types.ts
 /app/actions/handson/all/lms/discussions/actions.ts
@@ -136,6 +139,8 @@ components/ui/tooltip.tsx
 /app/actions/handson/all/lms/jobs/types.ts
 /app/actions/handson/all/lms/partner/actions.ts
 /app/actions/handson/all/lms/partner/types.ts
+/app/actions/handson/all/lms/payments/actions.ts
+/app/actions/handson/all/lms/plan/actions.ts
 /app/actions/handson/all/lms/quiz/actions.ts
 /app/actions/handson/all/lms/quiz/types.ts
 /app/actions/handson/all/lms/reviews/actions.ts
@@ -172,6 +177,11 @@ components/ui/tooltip.tsx
 /app/download/\[platform\]/latest-release.ts
 /app/download/\[platform\]/resolve.ts
 /app/download/\[platform\]/route.ts
+/app/handson/all/lms/_consent/ask-parent.tsx
+/app/handson/all/lms/_consent/birth-date.tsx
+/app/handson/all/lms/_consent/no-answer.tsx
+/app/handson/all/lms/children/child-progress.tsx
+/app/handson/all/lms/children/linked-learners.tsx
 /app/handson/all/lms/children/page.tsx
 /app/handson/all/lms/courses/\[courseName\]/_components/reviews.tsx
 /app/handson/all/lms/courses/\[courseName\]/assignment/\[assignmentId\]/page.tsx
@@ -193,9 +203,14 @@ components/ui/tooltip.tsx
 /app/handson/all/lms/instructor/page.tsx
 /app/handson/all/lms/jobs/\[jobId\]/page.tsx
 /app/handson/all/lms/jobs/page.tsx
+/app/handson/all/lms/layout.tsx
 /app/handson/all/lms/me/batches/page.tsx
 /app/handson/all/lms/me/profile/page.tsx
 /app/handson/all/lms/page.tsx
+/app/handson/all/lms/payments/page.tsx
+/app/handson/all/lms/payments/payments.tsx
+/app/handson/all/lms/plan/page.tsx
+/app/handson/all/lms/plan/plans.tsx
 /app/indexnow-key.txt/route.ts
 /app/landing/page.tsx
 /app/legal/\[id\]/page.tsx
@@ -216,6 +231,8 @@ components/ui/tooltip.tsx
 /app/manager/reports/page.tsx
 /app/opengraph-image.tsx
 /app/page.tsx
+/app/partner/accept/accept-form.tsx
+/app/partner/accept/page.tsx
 /app/partner/signup/page.tsx
 /app/partner/signup/partner-signup-form.tsx
 /app/partner/signup/partner-signup.css
@@ -223,13 +240,19 @@ components/ui/tooltip.tsx
 /app/services/all/lms/assignments.ts
 /app/services/all/lms/batches.ts
 /app/services/all/lms/children.ts
+/app/services/all/lms/consent-rules.ts
+/app/services/all/lms/consent.ts
 /app/services/all/lms/courses.ts
 /app/services/all/lms/discussions.ts
 /app/services/all/lms/events.ts
+/app/services/all/lms/gateway-answer.ts
 /app/services/all/lms/help.ts
 /app/services/all/lms/jobs.ts
 /app/services/all/lms/marketing-calendar.ts
 /app/services/all/lms/partner.ts
+/app/services/all/lms/payments.ts
+/app/services/all/lms/plan-rules.ts
+/app/services/all/lms/plan.ts
 /app/services/all/lms/quiz.ts
 /app/services/all/lms/reviews.ts
 /app/services/all/lms/user.ts
@@ -266,6 +289,7 @@ components/ui/tooltip.tsx
 /components/custom/company/team-count.tsx
 /components/custom/company/team-grid.tsx
 /components/custom/download-buttons.tsx
+/components/custom/email-text.tsx
 /components/custom/flip-card.tsx
 /components/custom/footer-chrome.tsx
 /components/custom/header-auth-slot.tsx
@@ -273,6 +297,7 @@ components/ui/tooltip.tsx
 /components/custom/header.tsx
 /components/custom/hero-view.tsx
 /components/custom/hero.tsx
+/components/custom/hidden-email.client.tsx
 /components/custom/install-offer.tsx
 /components/custom/landing-content.tsx
 /components/custom/landing/back-to-top-style.ts
@@ -290,6 +315,7 @@ components/ui/tooltip.tsx
 /components/custom/landing/hero-copy.ts
 /components/custom/landing/hero-form.ts
 /components/custom/landing/hero-sections.ts
+/components/custom/landing/hidden-email.ts
 /components/custom/landing/install-offer.ts
 /components/custom/landing/landing-config.ts
 /components/custom/landing/landing-page.ts
@@ -315,6 +341,7 @@ components/ui/tooltip.tsx
 /components/custom/landing/lms-kids-butterfly.tsx
 /components/custom/landing/lms-landing-config.ts
 /components/custom/landing/lms-marquee.tsx
+/components/custom/landing/lms-maths-first.ts
 /components/custom/landing/lms-milestone.ts
 /components/custom/landing/lms-network-strip.ts
 /components/custom/landing/lms-opening-soon.ts
@@ -397,6 +424,7 @@ components/ui/tooltip.tsx
 /components/custom/supacharge-auth/supacharge-register.ts
 /components/custom/theme-provider.client.tsx
 /components/custom/two-factor-step.tsx
+/components/custom/verify-email-step.tsx
 /components/ui/date-range-picker.tsx
 /components/ui/loading-shapes.tsx
 /components/ui/skeleton.module.css

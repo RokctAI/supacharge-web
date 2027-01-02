@@ -98,7 +98,7 @@ export function Reviews({ courseName, currentUser }: ReviewsProps) {
   return (
     <div className="mt-12">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-2xl font-semibold text-gray-900">
+        <h3 className="text-2xl font-semibold text-foreground">
           {t("lms.student_reviews")}
         </h3>
         {!hasReviewed && (
@@ -119,7 +119,7 @@ export function Reviews({ courseName, currentUser }: ReviewsProps) {
                         key={star}
                         type="button"
                         onClick={() => setRating(star)}
-                        className={`transition-colors ${star <= rating ? "text-yellow-400" : "text-gray-200"}`}
+                        className={`transition-colors ${star <= rating ? "text-yellow-400" : "text-muted-foreground/30"}`}
                       >
                         <RiStarLine className="w-8 h-8 fill-current" />
                       </button>
@@ -148,7 +148,7 @@ export function Reviews({ courseName, currentUser }: ReviewsProps) {
       {loading ? (
         <div className="text-sm text-muted-foreground">{t("lms.loading_reviews")}</div>
       ) : reviews.length === 0 ? (
-        <div className="text-center py-10 bg-gray-50 rounded-lg text-gray-500">
+        <div className="text-center py-10 bg-muted rounded-lg text-muted-foreground">
           {t("lms.no_reviews_yet")}
         </div>
       ) : (
@@ -175,12 +175,12 @@ export function Reviews({ courseName, currentUser }: ReviewsProps) {
                   {[...Array(5)].map((_, i) => (
                     <RiStarLine
                       key={i}
-                      className={`w-3 h-3 ${i < Math.floor(review.rating) ? "fill-current" : "text-gray-200"}`}
+                      className={`w-3 h-3 ${i < Math.floor(review.rating) ? "fill-current" : "text-muted-foreground/30"}`}
                     />
                   ))}
                 </div>
                 {review.review && (
-                  <p className="text-sm text-gray-600 mt-2">{review.review}</p>
+                  <p className="text-sm text-muted-foreground mt-2">{review.review}</p>
                 )}
               </div>
             </div>

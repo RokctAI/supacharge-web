@@ -91,6 +91,7 @@ NEW_FILES = [
     os.path.join(AUTH_GROUP, "forgot-password", "page.tsx"),
     os.path.join(AUTH_GROUP, "forgot-password", "forgot-password-view.tsx"),
     os.path.join(AUTH_GROUP, "forgot-password", "use-password-reset.ts"),
+    os.path.join(TEMPLATES, "components", "custom", "verify-email-step.tsx"),
     os.path.join(AUTH_GROUP, "invite.ts"),
     os.path.join(AUTH_GROUP, "join", "page.tsx"),
     os.path.join(AUTH_GROUP, "join", "join-view.tsx"),
@@ -295,8 +296,11 @@ class TestTenantHostSwitch(unittest.TestCase):
         src = read(os.path.join(TEMPLATES, "middleware.ts"))
         self.assertIn("resolveTenantSiteForRequest(request.headers)", src)
         self.assertIn("headers.set(TENANT_SITE_HEADER, site);", src)
-        # Nothing resolved: today's behaviour, verbatim.
-        self.assertLess(src.index("if (!site) {"), src.index("return withAuth(request, event);"))
+        # Nothing resolved: the gate's own answer; only a renewed sign-in is handed on to the page.
+        self.assertLess(src.index("if (!site) {"), src.index("const gated = await withAuth(request, event);"))
+        self.assertIn("if (!takeNewSignIn(headers, gated)) return gated;", src)
+        # One memory of renewals for the guard and the pages (keep-signed-in.ts).
+        self.assertIn('runtime: "nodejs",', src)
         # The gate runs first on a tenant host; only its pass-through is reshaped.
         self.assertIn("if (!gated || !isPassThrough(gated)) return gated;", src)
         self.assertIn("NextResponse.rewrite(url, { request: { headers } })", src)
@@ -336,10 +340,10 @@ class TestTenantHostSwitch(unittest.TestCase):
         unset."""
         auth = read(os.path.join(AUTH_GROUP, "auth.ts"))
         self.assertIn('platformCall<any>("api.system.my_sdks", undefined, {', auth)
-        self.assertIn("sdks = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);", auth)
+        self.assertIn("const got = await fetchSdks(baseUrl, `token ${apiKey}:${apiSecret}`);", auth)
         self.assertIn("token.sdks = (user as any).sdks;", auth)
         self.assertIn("(session.user as any).sdks = token.sdks;", auth)
-        self.assertIn("if (sdks !== undefined) token.sdks = sdks;", auth)
+        self.assertIn("token.sdks = sdks.sdks;", auth)
 
     def test_portal_login_footer_is_the_site_credit(self):
         """auth_sdk 1.10.2 (Ray, 2026-10-31: "all site will be copyright
@@ -504,12 +508,27 @@ class TestTwoFactorSignIn(unittest.TestCase):
         """auth.config.ts: what opens for whom when the address is typed."""
         self.run_staged("signed-in-pages.test.mts", 7)
 
-    def run_staged(self, suite, at_least):
+    def test_a_site_names_its_own_page_after_the_sign_in(self):
+        self.run_staged("home-page.test.mts", 2)
+
+    def test_signing_up_under_node(self):
+        """actions.ts with the real provisioner: who may sign up where, a used
+        email, a closed sign-up, and a half-done sign-up finished at the login."""
+        self.run_staged("signing-up.test.mts", 10, real_register=True)
+
+    def test_every_sign_in_page_answers_an_unconfirmed_email(self):
+        view = read(os.path.join(AUTH_GROUP, "login", "login-view.tsx"))
+        self.assertIn('formData.set("email_code_step", "1")', view)
+        self.assertIn("<VerifyEmailStep", view)
+        self.assertIn("<VerifyEmailStep", read(os.path.join(AUTH_GROUP, "register", "register-view.tsx")))
+
+    def run_staged(self, suite, at_least, real_register=False):
         node = shutil.which("node")
         self.assertIsNotNone(node, "node (22.6+) is needed to run the sign-in")
         with tempfile.TemporaryDirectory() as tmp:
-            for name in ("auth.ts", "auth.config.ts", "account-email.ts", "actions.ts", "two-factor.ts", "return-to.ts", "password-reset.ts", "invite.ts",
-                         "tenant-link-one-site.ts", "tenant-link-single.ts", "platform-staff.ts"):
+            for name in ("auth.ts", "auth.config.ts", "account-email.ts", "actions.ts", "two-factor.ts", "return-to.ts", "signed-out.ts", "keep-signed-in.ts", "password-reset.ts", "invite.ts",
+                         "tenant-link-one-site.ts", "tenant-link-single.ts", "platform-staff.ts", "register-provision.ts",
+                         "register-provision-default.ts", "register-link.ts", "signup-source.ts"):
                 shutil.copy(os.path.join(AUTH_GROUP, name), os.path.join(tmp, name))
             shutil.copy(os.path.join(HERE, suite), os.path.join(tmp, suite))
             shutil.copytree(os.path.join(HERE, "two-factor-stubs"), os.path.join(tmp, "two-factor-stubs"))
@@ -517,6 +536,7 @@ class TestTwoFactorSignIn(unittest.TestCase):
                 [node, "--experimental-strip-types", "--no-warnings",
                  "--import", "./two-factor-stubs/register.mjs", "--test", suite],
                 capture_output=True, text=True, timeout=120, cwd=tmp,
+                env=dict(os.environ, **({"REAL_REGISTER": "1"} if real_register else {})),
             )
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertRegex(run.stdout, re.compile(r"^# fail 0$", re.M), run.stdout)
